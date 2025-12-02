@@ -1,0 +1,1975 @@
+================================================================================
+                    DOCUMENTACIÓN COMPLETA DEL PROYECTO
+           PLATAFORMA ACADÉMICA INTELIGENTE (PAI) - VERSIÓN 1.0.0
+================================================================================
+
+FECHA DE CREACIÓN: Noviembre 2024
+ÚLTIMA ACTUALIZACIÓN: Diciembre 2024
+AUTOR: PAI Platform Development Team
+VERSIÓN: 1.0.0
+
+================================================================================
+                            ÍNDICE GENERAL
+================================================================================
+
+PARTE I: CONTEXTO Y PROBLEMÁTICA
+  1.1. Contexto del Mercado Educativo
+  1.2. Problemática que Resuelve
+  1.3. Modelo de Negocio
+  1.4. Propuesta de Valor
+  1.5. Público Objetivo
+
+PARTE II: ARQUITECTURA Y DISEÑO
+  2.1. Arquitectura General del Sistema
+  2.2. Stack Tecnológico Completo
+  2.3. Patrones de Diseño Utilizados
+  2.4. Principios de Arquitectura
+
+PARTE III: IMPLEMENTACIÓN TÉCNICA DETALLADA
+  3.1. Backend - API REST (FastAPI)
+  3.2. Frontend - Aplicación Web (React + Vite)
+  3.3. Base de Datos (PostgreSQL)
+  3.4. Microservicio de Machine Learning
+  3.5. Sistema de Recomendación de Contenido Remedial
+
+PARTE IV: FUNCIONALIDADES COMPLETAS
+  4.1. Gestión de Cursos
+  4.2. Sistema de Tareas y Entregas
+  4.3. Sistema de Calificaciones
+  4.4. Foro y Comunicados
+  4.5. Predicción de Riesgo Académico con ML
+  4.6. Sistema de Recomendación Automática
+  4.7. Gestión de Conceptos y Recursos
+  4.8. Perfiles de Estudiantes
+
+PARTE V: SEGURIDAD Y AUTENTICACIÓN
+  5.1. Sistema de Autenticación JWT
+  5.2. Autorización y Permisos
+  5.3. Seguridad de Datos
+  5.4. Validación y Sanitización
+
+PARTE VI: DESPLIEGUE Y OPERACIONES
+  6.1. Instalación Local
+  6.2. Despliegue en Producción
+  6.3. Configuración y Variables de Entorno
+  6.4. Mantenimiento y Monitoreo
+
+PARTE VII: FLUJOS DE USUARIO COMPLETOS
+  7.1. Flujos de Estudiantes
+  7.2. Flujos de Docentes
+  7.3. Flujos de Administradores
+
+PARTE VIII: MACHINE LEARNING Y ALGORITMOS
+  8.1. Feature Engineering
+  8.2. Modelo de Predicción
+  8.3. Métricas y Evaluación
+  8.4. Sistema de Recomendación
+
+================================================================================
+                    PARTE I: CONTEXTO Y PROBLEMÁTICA
+================================================================================
+
+1.1. CONTEXTO DEL MERCADO EDUCATIVO
+================================================================================
+
+El mercado educativo chileno enfrenta desafíos significativos en la transición
+de estudiantes desde la educación media a la educación superior. La PAES
+(Prueba de Acceso a la Educación Superior), que reemplazó a la antigua PSU,
+representa un hito crítico en la vida académica de los estudiantes.
+
+PROBLEMAS DEL CONTEXTO ACTUAL:
+
+1. BRECHA DE PREPARACIÓN:
+   - Muchos estudiantes no están adecuadamente preparados para la PAES
+   - Falta de recursos personalizados de estudio
+   - Dificultad para identificar áreas de mejora específicas
+
+2. SISTEMAS LMS TRADICIONALES:
+   - Enfocados en administración, no en mejora de aprendizaje
+   - No proporcionan retroalimentación proactiva
+   - Carecen de personalización basada en rendimiento
+
+3. DETECCIÓN TARDÍA DE PROBLEMAS:
+   - Los docentes detectan problemas académicos cuando ya es tarde
+   - No hay sistemas predictivos que alerten tempranamente
+   - Intervención reactiva en lugar de preventiva
+
+4. FALTA DE CONTENIDO REMEDIAL:
+   - Estudiantes con notas bajas no saben cómo mejorar
+   - Falta de recursos específicos para cerrar brechas de conocimiento
+   - No hay sistema automatizado de recomendación de contenido
+
+5. SOBRECARGA DOCENTE:
+   - Docentes no pueden personalizar para cada estudiante
+   - Dificultad para gestionar recomendaciones individuales
+   - Falta de herramientas para identificar patrones de riesgo
+
+
+1.2. PROBLEMÁTICA QUE RESUELVE
+================================================================================
+
+La Plataforma Académica Inteligente (PAI) resuelve múltiples problemáticas
+críticas del ecosistema educativo pre-universitario:
+
+PROBLEMÁTICA 1: DETECCIÓN TARDÍA DE ESTUDIANTES EN RIESGO
+----------------------------------------------------------
+ANTES (Sin PAI):
+  - Los docentes detectan problemas cuando las notas ya han bajado
+  - No hay alertas tempranas sobre estudiantes en riesgo
+  - Intervención reactiva y tardía
+
+DESPUÉS (Con PAI):
+  - Sistema de Machine Learning predice riesgo académico ANTES de que ocurran
+    problemas
+  - Alertas tempranas basadas en perfil del estudiante y comportamiento
+  - Intervención preventiva y proactiva
+  - Los administradores pueden tomar acciones anticipadas
+
+PROBLEMÁTICA 2: FALTA DE PERSONALIZACIÓN EN EL APRENDIZAJE
+-----------------------------------------------------------
+ANTES (Sin PAI):
+  - Recursos educativos genéricos que no se adaptan al estudiante
+  - No hay diferenciación entre necesidades individuales
+  - Todos los estudiantes reciben el mismo contenido
+
+DESPUÉS (Con PAI):
+  - Sistema de recomendación automática de contenido remedial
+  - Recursos específicos basados en las áreas donde el estudiante tiene
+    dificultades
+  - Personalización basada en conceptos pedagógicos específicos
+  - "Netflix del reforzamiento académico": contenido justo cuando se necesita
+
+PROBLEMÁTICA 3: BRECHA ENTRE NOTA BAJA Y ACCIÓN CORRECTIVA
+-----------------------------------------------------------
+ANTES (Sin PAI):
+  - Estudiante recibe nota baja (ej: 3.5)
+  - No sabe qué hacer para mejorar
+  - No tiene recursos específicos para cerrar la brecha
+  - Fin de la historia: la nota queda registrada sin seguimiento
+
+DESPUÉS (Con PAI):
+  - Estudiante recibe nota baja (ej: 3.5)
+  - Sistema detecta automáticamente la nota baja
+  - Identifica los conceptos en los que falló
+  - Busca recursos específicos para esos conceptos
+  - Presenta hasta 3 recursos recomendados en el dashboard
+  - El estudiante puede tomar acción inmediata para mejorar
+
+PROBLEMÁTICA 4: SOBRECARGA ADMINISTRATIVA PARA DOCENTES
+--------------------------------------------------------
+ANTES (Sin PAI):
+  - Docente debe crear manualmente planes de mejora para cada estudiante
+  - No tiene tiempo para personalizar recomendaciones
+  - Difícil identificar qué recursos son mejores para cada caso
+
+DESPUÉS (Con PAI):
+  - El sistema genera recomendaciones automáticamente
+  - Docente solo necesita asociar conceptos a las tareas
+  - La plataforma hace el trabajo pesado de personalización
+  - Escalable: un docente puede atender las necesidades individuales de 40+
+    estudiantes sin esfuerzo adicional
+
+PROBLEMÁTICA 5: FALTA DE VISIBILIDAD SOBRE RENDIMIENTO
+-------------------------------------------------------
+ANTES (Sin PAI):
+  - Solo se registran notas, sin insights accionables
+  - No hay predicciones sobre futuro rendimiento
+  - Difícil identificar patrones de riesgo a nivel institucional
+
+DESPUÉS (Con PAI):
+  - Dashboard de administrador con predicciones de riesgo
+  - Identificación de estudiantes en riesgo por curso
+  - Métricas y features que explican las predicciones
+  - Datos para toma de decisiones institucionales informadas
+
+PROBLEMÁTICA 6: DESCONEXIÓN ENTRE TAREAS Y RECURSOS REMEDIALES
+----------------------------------------------------------------
+ANTES (Sin PAI):
+  - Tareas no están etiquetadas con conceptos pedagógicos específicos
+  - Recursos educativos no están organizados por conceptos
+  - No hay conexión entre "qué se falló" y "qué recurso ayuda"
+
+DESPUÉS (Con PAI):
+  - Sistema de etiquetado de conceptos (Concept Tagging)
+  - Biblioteca de recursos organizada por conceptos
+  - Conexión automática entre tarea fallida y recursos relevantes
+  - Motor de recomendación basado en conceptos específicos
+
+
+1.3. MODELO DE NEGOCIO
+================================================================================
+
+ARQUITECTURA DEL MODELO DE NEGOCIO:
+
+TIPO: Plataforma B2B2C (Business to Business to Consumer)
+  - B2B: La institución educativa contrata la plataforma
+  - B2C: Los estudiantes y docentes son usuarios finales
+
+ESTRATEGIA DE MONETIZACIÓN POTENCIAL:
+
+1. LICENCIAMIENTO POR INSTITUCIÓN:
+   - Precio basado en número de estudiantes
+   - Suscripción mensual o anual
+   - Diferentes planes (Básico, Pro, Enterprise)
+
+2. MODELO FREEMIUM:
+   - Versión gratuita con funcionalidades básicas
+   - Versión premium con ML y recomendaciones avanzadas
+   - Pago por características adicionales
+
+3. MODELO SAAS (Software as a Service):
+   - Acceso basado en suscripción
+   - Hosting y mantenimiento incluido
+   - Actualizaciones automáticas
+
+VALOR PARA CADA STAKEHOLDER:
+
+PARA INSTITUCIONES EDUCATIVAS:
+  - Reducción de tasas de deserción
+  - Mejora en resultados de PAES
+  - Optimización del tiempo docente
+  - Datos para toma de decisiones
+  - Diferenciación competitiva
+
+PARA DOCENTES:
+  - Herramientas para personalización a escala
+  - Identificación temprana de estudiantes en riesgo
+  - Sistema automático de recomendaciones
+  - Reducción de carga administrativa
+  - Insights sobre efectividad de recursos
+
+PARA ESTUDIANTES:
+  - Acceso a contenido personalizado
+  - Alertas tempranas sobre riesgo académico
+  - Recursos específicos para cerrar brechas
+  - Mejor preparación para PAES
+  - Experiencia de aprendizaje mejorada
+
+PARA ADMINISTRADORES:
+  - Visibilidad completa del rendimiento
+  - Predicciones de riesgo académico
+  - Métricas y reportes automáticos
+  - Identificación de patrones a nivel institucional
+
+
+1.4. PROPUESTA DE VALOR
+================================================================================
+
+PROPUESTA DE VALOR PRINCIPAL:
+
+"Transformamos plataformas educativas de 'archivadores digitales' a 'tutores
+digitales activos' que detectan problemas, predicen riesgos y recomiendan
+acciones correctivas automáticamente."
+
+DIFERENCIADORES CLAVE:
+
+1. PREDICCIÓN PROACTIVA VS REACCIÓN:
+   - No esperamos a que el estudiante falle
+   - Predecimos riesgo ANTES de que ocurran problemas
+   - Intervención temprana y preventiva
+
+2. PERSONALIZACIÓN AUTOMÁTICA:
+   - Cada estudiante recibe recomendaciones específicas
+   - Basado en conceptos pedagógicos reales, no genéricos
+   - Escalable sin esfuerzo adicional del docente
+
+3. CIERRE DEL CICLO DE MEJORA:
+   - Detección de problema → Identificación de brecha → Recomendación de
+     recurso → Seguimiento
+   - Sistema completo, no fragmentado
+
+4. INTELIGENCIA INTEGRADA:
+   - Machine Learning integrado en el flujo de trabajo
+   - No requiere herramientas externas
+   - Datos en tiempo real
+
+5. ENFOQUE EN CONCEPTOS PEDAGÓGICOS:
+   - Granularidad específica: no solo "matemáticas", sino "factorización de
+     binomios"
+   - Recursos específicos para conceptos específicos
+   - Precisión en la recomendación
+
+
+1.5. PÚBLICO OBJETIVO
+================================================================================
+
+PÚBLICO PRIMARIO:
+
+1. INSTITUCIONES EDUCATIVAS PRE-UNIVERSITARIAS:
+   - Colegios de 1° a 4° medio
+   - Preparatorios para PAES
+   - Instituciones con enfoque en resultados académicos
+   - Lugares donde la preparación para la universidad es prioridad
+
+2. DOCENTES DE MATEMÁTICAS, LENGUAJE Y CIENCIAS:
+   - Profesores que buscan herramientas de personalización
+   - Educadores interesados en datos y predicciones
+   - Docentes con carga alta de estudiantes
+
+3. ESTUDIANTES DE 1° A 4° MEDIO:
+   - Estudiantes preparándose para PAES
+   - Alumnos que buscan mejorar su rendimiento
+   - Estudiantes que necesitan apoyo personalizado
+
+4. ADMINISTRADORES Y DIRECTIVOS:
+   - Coordinadores académicos
+   - Directores de estudios
+   - Personal encargado de métricas institucionales
+
+PÚBLICO SECUNDARIO:
+
+1. INSTITUCIONES DE EDUCACIÓN SUPERIOR:
+   - Universidades que buscan mejorar la preparación de ingresantes
+   - Programas de nivelación académica
+
+2. PLATAFORMAS EDUCATIVAS:
+   - Otras plataformas LMS que buscan agregar inteligencia
+   - EdTech companies interesadas en personalización
+
+================================================================================
+              PARTE II: ARQUITECTURA Y DISEÑO DEL SISTEMA
+================================================================================
+
+2.1. ARQUITECTURA GENERAL DEL SISTEMA
+================================================================================
+
+La Plataforma Académica Inteligente (PAI) sigue una ARQUITECTURA DE
+MICROSERVICIOS con separación clara de responsabilidades:
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                        ARQUITECTURA PAI                              │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌──────────────┐         ┌──────────────┐         ┌──────────────┐
+│              │         │              │         │              │
+│  FRONTEND    │────────▶│   BACKEND    │────────▶│  POSTGRESQL  │
+│  (React)     │  HTTP   │  (FastAPI)   │   SQL   │   Database   │
+│  Puerto 5173 │         │  Puerto 8000 │         │  Puerto 5433 │
+│              │         │              │         │              │
+└──────────────┘         └──────┬───────┘         └──────────────┘
+                                │
+                                │ HTTP/REST
+                                │
+                                ▼
+                         ┌──────────────┐
+                         │              │
+                         │  ML SERVICE  │
+                         │  (FastAPI)   │
+                         │  Puerto 8001 │
+                         │              │
+                         └──────────────┘
+
+CARACTERÍSTICAS DE LA ARQUITECTURA:
+
+1. SEPARACIÓN DE CONCERNS:
+   - Frontend: Presentación y experiencia de usuario
+   - Backend: Lógica de negocio y API REST
+   - Base de Datos: Persistencia de datos
+   - ML Service: Procesamiento de Machine Learning
+
+2. COMUNICACIÓN:
+   - Frontend ↔ Backend: HTTP/REST con autenticación JWT
+   - Backend ↔ Database: SQLAlchemy ORM
+   - Backend ↔ ML Service: HTTP/REST (síncrono para predicciones)
+
+3. ESCALABILIDAD:
+   - Cada servicio puede escalarse independientemente
+   - Frontend puede usar CDN para distribución global
+   - Backend puede tener múltiples instancias con load balancer
+   - ML Service puede escalarse según demanda de predicciones
+
+4. MANTENIBILIDAD:
+   - Código modular y organizado
+   - Responsabilidades claras por servicio
+   - Fácil agregar nuevas funcionalidades
+
+
+2.2. STACK TECNOLÓGICO COMPLETO
+================================================================================
+
+BACKEND - API REST
+------------------
+Framework Principal: FastAPI (Python 3.11+)
+  - Ventajas:
+    * Alta performance (similar a Node.js y Go)
+    * Generación automática de documentación OpenAPI/Swagger
+    * Validación automática de datos con Pydantic
+    * Type hints nativos de Python
+    * Soporte asíncrono nativo
+
+ORM: SQLAlchemy 2.0+
+  - Mapeo objeto-relacional
+  - Migraciones de base de datos
+  - Soporte para PostgreSQL avanzado
+
+Validación: Pydantic
+  - Validación automática de requests/responses
+  - Schemas tipados
+  - Serialización automática
+
+Autenticación: JWT (JSON Web Tokens)
+  - Tokens seguros y stateless
+  - Expiración configurable
+  - Algoritmo: HS256
+
+CORS: FastAPI CORS Middleware
+  - Configuración de orígenes permitidos
+  - Soporte para credenciales
+
+Dependencias Principales:
+  - fastapi: Framework web
+  - uvicorn: Servidor ASGI
+  - sqlalchemy: ORM
+  - pydantic: Validación
+  - python-jose: JWT
+  - passlib: Hash de contraseñas (bcrypt)
+  - python-dotenv: Variables de entorno
+  - psycopg2-binary: Driver PostgreSQL
+
+FRONTEND - APLICACIÓN WEB
+--------------------------
+Framework Principal: React 18+
+  - Componentes funcionales con Hooks
+  - Re-renderizado eficiente
+  - Ecosistema robusto
+
+Build Tool: Vite 7+
+  - Desarrollo rápido con HMR (Hot Module Replacement)
+  - Build optimizado para producción
+  - Soporte nativo para ES modules
+
+Estado Global: Zustand 5+
+  - Gestión de estado ligera
+  - Menos boilerplate que Redux
+  - Ideal para aplicaciones medianas
+
+Routing: React Router DOM 7+
+  - Navegación declarativa
+  - Rutas protegidas
+  - Parámetros dinámicos
+
+HTTP Client: Axios 1.12+
+  - Requests HTTP asíncronos
+  - Interceptores para autenticación
+  - Manejo de errores centralizado
+
+Estilos: CSS Puro + CSS Variables
+  - Diseño moderno con variables CSS
+  - Sin dependencias de frameworks CSS
+  - Responsive design con media queries
+
+BASE DE DATOS
+-------------
+Motor: PostgreSQL 14+
+  - Base de datos relacional robusta
+  - Soporte para JSON y tipos avanzados
+  - ACID compliance
+  - Excelente performance con índices
+
+Características Utilizadas:
+  - Foreign Keys para integridad referencial
+  - Índices para optimización de queries
+  - Timestamps con timezone
+  - Constraints únicos
+  - Cascadas en eliminación
+
+MICROSERVICIO ML
+----------------
+Framework: FastAPI (igual que Backend)
+  - Consistencia en el stack
+  - Misma documentación automática
+
+Machine Learning:
+  - scikit-learn: Random Forest Classifier
+  - pandas: Manipulación de datos
+  - numpy: Operaciones numéricas
+
+Feature Engineering:
+  - Cálculo de features transaccionales
+  - Normalización de datos
+  - Manejo de valores faltantes
+
+Model Persistence:
+  - joblib: Serialización de modelos entrenados
+  - Modelos guardados en formato .pkl
+
+
+2.3. PATRONES DE DISEÑO UTILIZADOS
+================================================================================
+
+1. PATRÓN MVC (Model-View-Controller) ADAPTADO:
+   - Models: SQLAlchemy models (backend/app/models/)
+   - Views: React Components (frontend/src/components/)
+   - Controllers: FastAPI endpoints (backend/app/api/endpoints/)
+
+2. REPOSITORY PATTERN:
+   - CRUD operations separadas (backend/app/crud/)
+   - Abstracción de acceso a datos
+   - Fácil cambiar implementación de persistencia
+
+3. SERVICE LAYER PATTERN:
+   - Lógica de negocio en servicios (backend/app/services/)
+   - RecommendationService para lógica compleja
+   - Separación entre controllers y lógica de negocio
+
+4. SCHEMA PATTERN (Pydantic):
+   - Validación de datos en capa de presentación
+   - Schemas separados para Create/Update/Read
+   - Documentación automática
+
+5. DEPENDENCY INJECTION:
+   - FastAPI dependency system
+   - get_db() para inyección de sesión de BD
+   - get_current_user() para autenticación
+
+6. MIDDLEWARE PATTERN:
+   - CORS middleware
+   - Autenticación JWT en cada request
+   - Manejo centralizado de errores
+
+
+2.4. PRINCIPIOS DE ARQUITECTURA
+================================================================================
+
+1. SEPARATION OF CONCERNS:
+   - Cada capa tiene responsabilidad única
+   - Backend no sabe de UI
+   - Frontend no sabe de lógica de negocio
+
+2. SINGLE RESPONSIBILITY PRINCIPLE:
+   - Cada módulo hace una cosa bien
+   - Endpoints específicos por recurso
+   - Servicios con responsabilidad clara
+
+3. DRY (Don't Repeat Yourself):
+   - Funciones reutilizables en CRUD
+   - Componentes React reutilizables
+   - Utilidades compartidas
+
+4. RESTFUL DESIGN:
+   - URLs semánticas
+   - Métodos HTTP correctos (GET, POST, PUT, DELETE)
+   - Códigos de estado HTTP apropiados
+
+5. SECURITY BY DEFAULT:
+   - Autenticación requerida por defecto
+   - Validación en todas las capas
+   - CORS configurado apropiadamente
+
+6. SCALABILITY:
+   - Stateless backend (JWT)
+   - Servicios independientes
+   - Base de datos normalizada
+
+================================================================================
+         PARTE III: IMPLEMENTACIÓN TÉCNICA DETALLADA - BACKEND
+================================================================================
+
+3.1. ESTRUCTURA DEL BACKEND
+================================================================================
+
+ESTRUCTURA DE DIRECTORIOS:
+
+backend/
+├── app/
+│   ├── __init__.py
+│   ├── main.py                    # Aplicación FastAPI principal
+│   │
+│   ├── api/                       # Endpoints REST
+│   │   ├── __init__.py
+│   │   ├── endpoints/
+│   │   │   ├── login.py          # Autenticación
+│   │   │   ├── users.py          # Gestión de usuarios
+│   │   │   ├── courses.py        # Gestión de cursos
+│   │   │   ├── tasks.py          # Gestión de tareas
+│   │   │   ├── enrollments.py    # Inscripciones
+│   │   │   ├── submissions.py    # Entregas y calificaciones
+│   │   │   ├── announcements.py  # Comunicados/Foro
+│   │   │   ├── ml_predictions.py # Predicciones ML
+│   │   │   ├── student_profiles.py # Perfiles de estudiantes
+│   │   │   ├── conceptos.py      # Gestión de conceptos
+│   │   │   ├── recursos.py       # Gestión de recursos
+│   │   │   ├── recomendaciones.py # Recomendaciones
+│   │   │   └── tareas_conceptos.py # Asociaciones tarea-concepto
+│   │   │
+│   │   └── deps.py               # Dependencias (DB, auth)
+│   │
+│   ├── core/                      # Configuración central
+│   │   ├── config.py             # Settings y variables de entorno
+│   │   ├── security.py           # Funciones de seguridad
+│   │   └── database.py           # Configuración de BD (deprecated)
+│   │
+│   ├── crud/                      # Operaciones CRUD
+│   │   ├── __init__.py
+│   │   ├── crud_user.py
+│   │   ├── crud_course.py
+│   │   ├── crud_task.py
+│   │   ├── crud_submission.py
+│   │   ├── crud_concepto.py      # CRUD conceptos
+│   │   ├── crud_recurso.py       # CRUD recursos
+│   │   ├── crud_recomendacion_estudiante.py
+│   │   └── ... (otros CRUD)
+│   │
+│   ├── db/                        # Base de datos
+│   │   ├── base.py               # Base class para modelos
+│   │   └── session.py            # Session factory
+│   │
+│   ├── models/                    # Modelos SQLAlchemy
+│   │   ├── __init__.py
+│   │   ├── user.py               # Usuario
+│   │   ├── course.py             # Curso
+│   │   ├── task.py               # Tarea
+│   │   ├── submission.py         # Entrega
+│   │   ├── enrollment.py         # Inscripción
+│   │   ├── announcement.py       # Comunicado
+│   │   ├── comment.py            # Comentario
+│   │   ├── student_profile.py    # Perfil estudiante
+│   │   ├── concepto.py           # Concepto pedagógico
+│   │   ├── recurso.py            # Recurso remedial
+│   │   ├── tarea_concepto.py     # Asociación tarea-concepto
+│   │   ├── recurso_concepto.py   # Asociación recurso-concepto
+│   │   ├── recomendacion_estudiante.py # Recomendación
+│   │   └── interaccion_recurso.py # Interacción con recurso
+│   │
+│   ├── schemas/                   # Schemas Pydantic
+│   │   ├── __init__.py
+│   │   ├── user.py
+│   │   ├── course.py
+│   │   ├── task.py
+│   │   ├── submission.py
+│   │   └── ... (schemas correspondientes a cada modelo)
+│   │
+│   └── services/                  # Servicios de negocio
+│       ├── recommendation_service.py # Motor de recomendación
+│       └── ...
+│
+├── requirements.txt               # Dependencias Python
+├── Procfile                       # Para despliegue (Render/Railway)
+└── create_admin.py                # Script de inicialización
+
+
+3.1.1. APLICACIÓN PRINCIPAL (main.py)
+--------------------------------------
+
+RESPONSABILIDADES:
+  - Crear instancia de FastAPI
+  - Configurar CORS
+  - Registrar todos los routers
+  - Crear tablas automáticamente (desarrollo)
+
+CÓDIGO PRINCIPAL:
+
+```python
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.core.config import settings
+from app.db.base import Base
+from app.db.session import engine
+
+# Crear tablas automáticamente
+def create_tables():
+    Base.metadata.create_all(bind=engine)
+
+create_tables()
+
+# Instancia de FastAPI
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    openapi_url=f"{settings.API_V1_STR}/openapi.json"
+)
+
+# CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.BACKEND_CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Incluir routers
+app.include_router(login_router, prefix="/login", tags=["login"])
+app.include_router(users.router, prefix=settings.API_V1_STR + "/users", tags=["users"])
+app.include_router(courses.router, prefix=settings.API_V1_STR + "/courses", tags=["courses"])
+# ... más routers
+```
+
+CARACTERÍSTICAS:
+  - Documentación automática en /docs
+  - CORS configurado para múltiples orígenes
+  - Todas las rutas bajo /api/v1
+  - Tags para organización en OpenAPI
+
+
+3.1.2. CONFIGURACIÓN (core/config.py)
+--------------------------------------
+
+MANEJO DE CONFIGURACIÓN:
+
+```python
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    PROJECT_NAME: str = "Plataforma Académica Inteligente PAI"
+    API_V1_STR: str = "/api/v1"
+    
+    # CORS
+    BACKEND_CORS_ORIGINS: List[str] = os.getenv("BACKEND_CORS_ORIGINS", ...).split(",")
+    
+    # Base de datos
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "postgresql://...")
+    
+    # Seguridad
+    SECRET_KEY: str = os.getenv("SECRET_KEY", ...)
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    
+    # Upload
+    UPLOAD_DIR: str = os.getenv("UPLOAD_DIR", "uploads/submissions")
+    
+    # ML Service
+    ML_SERVICE_URL: str = os.getenv("ML_SERVICE_URL", "http://localhost:8001")
+
+settings = Settings()
+```
+
+VARIABLES DE ENTORNO:
+  - Todas las configuraciones sensibles vienen de variables de entorno
+  - Valores por defecto para desarrollo
+  - Fácil configuración en producción
+
+
+3.1.3. AUTENTICACIÓN Y AUTORIZACIÓN
+------------------------------------
+
+SISTEMA JWT:
+
+1. LOGIN (endpoints/login.py):
+   ```python
+   @router.post("/", response_model=Token)
+   async def login(...):
+       # Verificar usuario y contraseña
+       user = authenticate_user(db, email, password)
+       if not user:
+           raise HTTPException(401, "Credenciales inválidas")
+       
+       # Crear token JWT
+       access_token = create_access_token(data={"sub": user.correo})
+       return {"access_token": access_token, "token_type": "bearer"}
+   ```
+
+2. DEPENDENCIA DE AUTENTICACIÓN (api/deps.py):
+   ```python
+   def get_current_user(
+       token: str = Depends(oauth2_scheme),
+       db: Session = Depends(get_db)
+   ) -> User:
+       # Decodificar token
+       payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+       email = payload.get("sub")
+       
+       # Obtener usuario
+       user = crud_user.get_user_by_email(db, email=email)
+       if not user:
+           raise HTTPException(401, "Usuario no encontrado")
+       return user
+   ```
+
+3. USO EN ENDPOINTS:
+   ```python
+   @router.get("/me")
+   async def read_current_user(
+       current_user: User = Depends(deps.get_current_user)
+   ):
+       return current_user
+   ```
+
+ROLES Y PERMISOS:
+
+Sistema de roles:
+  - ESTUDIANTE: Puede ver sus cursos, entregar tareas
+  - DOCENTE: Puede crear cursos, tareas, calificar
+  - ADMINISTRADOR: Acceso completo
+
+Validación de permisos:
+  ```python
+   if current_user.rol != UserRole.ADMINISTRADOR:
+       raise HTTPException(403, "No tienes permiso")
+   ```
+
+
+3.1.4. MODELOS DE BASE DE DATOS
+---------------------------------
+
+PRINCIPIO: Un modelo SQLAlchemy por tabla
+
+EJEMPLO: Modelo User (models/user.py):
+
+```python
+class User(Base):
+    __tablename__ = "users"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    correo = Column(String, unique=True, index=True, nullable=False)
+    password_hash = Column(String, nullable=False)
+    nombre_completo = Column(String, nullable=False)
+    rol = Column(Enum(UserRole), nullable=False)
+    
+    # Relaciones
+    courses = relationship("Course", back_populates="owner")
+    enrollments = relationship("Enrollment", back_populates="student")
+    submissions = relationship("Submission", back_populates="student")
+```
+
+CARACTERÍSTICAS:
+  - Campos con tipos apropiados
+  - Constraints (unique, nullable)
+  - Índices para performance
+  - Relaciones SQLAlchemy
+  - Nombres en español (requerimiento del proyecto)
+
+
+3.1.5. SCHEMAS PYDANTIC
+------------------------
+
+PROPÓSITO: Validación y serialización de datos
+
+TIPOS DE SCHEMAS:
+
+1. Base Schema (lectura):
+   ```python
+   class User(BaseModel):
+       id: int
+       correo: str
+       nombre_completo: str
+       rol: UserRole
+   ```
+
+2. Create Schema (creación):
+   ```python
+   class UserCreate(BaseModel):
+       correo: str
+       password: str
+       nombre_completo: str
+       rol: UserRole
+   ```
+
+3. Update Schema (actualización):
+   ```python
+   class UserUpdate(BaseModel):
+       nombre_completo: Optional[str] = None
+       rol: Optional[UserRole] = None
+   ```
+
+BENEFICIOS:
+  - Validación automática de tipos
+  - Documentación automática
+  - Serialización JSON automática
+  - Pydantic v2 con mejor performance
+
+
+3.1.6. OPERACIONES CRUD
+------------------------
+
+PATRÓN: Una función CRUD por operación
+
+EJEMPLO: crud_user.py
+
+```python
+# Crear
+def create_user(db: Session, user_in: UserCreate) -> User:
+    hashed_password = get_password_hash(user_in.password)
+    db_user = User(
+        correo=user_in.correo,
+        password_hash=hashed_password,
+        nombre_completo=user_in.nombre_completo,
+        rol=user_in.rol
+    )
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
+# Leer
+def get_user_by_id(db: Session, user_id: int) -> Optional[User]:
+    return db.query(User).filter(User.id == user_id).first()
+
+def get_user_by_email(db: Session, email: str) -> Optional[User]:
+    return db.query(User).filter(User.correo == email).first()
+
+# Actualizar
+def update_user(db: Session, db_user: User, user_in: UserUpdate) -> User:
+    update_data = user_in.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(db_user, field, value)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
+# Eliminar
+def delete_user(db: Session, user_id: int):
+    db_user = db.query(User).filter(User.id == user_id).first()
+    if db_user:
+        db.delete(db_user)
+        db.commit()
+    return db_user
+```
+
+VENTAJAS:
+  - Reutilización de código
+  - Fácil testing
+  - Lógica de acceso a datos centralizada
+
+
+3.1.7. ENDPOINTS REST
+----------------------
+
+ESTRUCTURA TÍPICA:
+
+```python
+router = APIRouter()
+
+@router.get("/", response_model=List[ResourceSchema])
+async def read_resources(
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Obtiene lista de recursos"""
+    resources = crud_resource.get_resources(db, skip=skip, limit=limit)
+    return resources
+
+@router.post("/", response_model=ResourceSchema, status_code=201)
+async def create_resource(
+    resource_in: ResourceCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Crea un nuevo recurso"""
+    if current_user.rol not in [UserRole.ADMINISTRADOR, UserRole.DOCENTE]:
+        raise HTTPException(403, "Sin permisos")
+    resource = crud_resource.create_resource(db, resource_in=resource_in)
+    return resource
+```
+
+CARACTERÍSTICAS:
+  - Documentación automática en docstrings
+  - Validación automática con Pydantic
+  - Códigos HTTP apropiados
+  - Manejo de errores con HTTPException
+
+
+3.1.8. SERVICIOS DE NEGOCIO
+----------------------------
+
+EJEMPLO: RecommendationService (services/recommendation_service.py)
+
+RESPONSABILIDAD: Lógica compleja de recomendación
+
+```python
+class RecommendationService:
+    def generate_recommendations_for_low_grade(
+        self, estudiante_id: int, tarea_id: int, nota: float
+    ) -> List[RecomendacionEstudiante]:
+        # 1. Validar umbral
+        if nota >= 4.0:
+            return []
+        
+        # 2. Obtener conceptos de la tarea
+        conceptos = self._get_conceptos_from_tarea(tarea_id)
+        
+        # 3. Buscar recursos
+        recursos = self._find_recursos_by_conceptos(conceptos)
+        
+        # 4. Filtrar existentes
+        recursos = self._filter_existing_recommendations(estudiante_id, tarea_id, recursos)
+        
+        # 5. Priorizar
+        recursos = self._priorize_recursos(recursos, conceptos)
+        
+        # 6. Limitar a 3
+        recursos = recursos[:3]
+        
+        # 7. Crear recomendaciones
+        recomendaciones = []
+        for recurso in recursos:
+            recomendacion = crud_recomendacion.create(...)
+            recomendaciones.append(recomendacion)
+        
+        return recomendaciones
+```
+
+BENEFICIOS:
+  - Lógica compleja separada de endpoints
+  - Fácil testing
+  - Reutilizable
+
+
+================================================================================
+      PARTE III (CONTINUACIÓN): IMPLEMENTACIÓN TÉCNICA - FRONTEND
+================================================================================
+
+3.2. FRONTEND - APLICACIÓN WEB (REACT + VITE)
+================================================================================
+
+3.2.1. ESTRUCTURA DEL FRONTEND
+-------------------------------
+
+ESTRUCTURA DE DIRECTORIOS:
+
+frontend/
+├── src/
+│   ├── components/              # Componentes React reutilizables
+│   │   ├── Dashboard.jsx       # Layout principal con navbar
+│   │   ├── AdminDashboard.jsx  # Dashboard para administradores
+│   │   ├── TeacherDashboard.jsx # Dashboard para docentes
+│   │   ├── StudentDashboard.jsx # Dashboard para estudiantes
+│   │   ├── CourseList.jsx      # Lista de cursos
+│   │   ├── CourseDetail.jsx    # Detalle de curso
+│   │   ├── TaskCreationForm.jsx # Formulario crear tarea
+│   │   ├── SubmissionsList.jsx  # Lista de entregas
+│   │   ├── ForumSection.jsx     # Foro/comunicados
+│   │   ├── ConceptosManager.jsx # Gestión de conceptos
+│   │   ├── RecursosManager.jsx  # Gestión de recursos
+│   │   └── RecomendacionesStudent.jsx # Recomendaciones para estudiantes
+│   │
+│   ├── pages/                  # Páginas completas
+│   │   ├── LoginPage.jsx       # Página de login
+│   │   ├── RegisterPage.jsx    # Página de registro
+│   │   └── HomePage.jsx        # Página de inicio
+│   │
+│   ├── services/               # Servicios de API
+│   │   └── api.js              # Cliente Axios configurado
+│   │
+│   ├── store/                  # Estado global (Zustand)
+│   │   └── authStore.js        # Store de autenticación
+│   │
+│   ├── utils/                  # Utilidades
+│   │   └── PrivateRoute.jsx    # Componente para rutas protegidas
+│   │
+│   ├── App.jsx                 # Componente raíz con routing
+│   ├── main.jsx                # Entry point
+│   └── index.css               # Estilos globales
+│
+├── public/                     # Archivos estáticos
+├── package.json                # Dependencias
+├── vite.config.js             # Configuración de Vite
+└── index.html                  # HTML base
+
+
+3.2.2. GESTIÓN DE ESTADO - ZUSTAND
+-----------------------------------
+
+STORE DE AUTENTICACIÓN (store/authStore.js):
+
+```javascript
+import create from 'zustand';
+
+const useAuthStore = create((set) => ({
+    token: localStorage.getItem('token'),
+    user: null,
+    
+    setToken: (token) => {
+        localStorage.setItem('token', token);
+        set({ token });
+    },
+    
+    setUser: (user) => set({ user }),
+    
+    logout: () => {
+        localStorage.removeItem('token');
+        set({ token: null, user: null });
+    }
+}));
+
+export default useAuthStore;
+```
+
+VENTAJAS DE ZUSTAND:
+  - API simple y directa
+  - No requiere providers como Redux
+  - Performance optimizada
+  - Perfecto para estado pequeño-mediano
+
+
+3.2.3. CLIENTE API - AXIOS
+---------------------------
+
+CONFIGURACIÓN (services/api.js):
+
+```javascript
+import axios from 'axios';
+import useAuthStore from '../store/authStore';
+
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 
+  'http://localhost:8000';
+
+const apiClient = axios.create({
+    baseURL: API_BASE_URL,
+    headers: {
+        'Content-Type': 'application/json',
+    },
+});
+
+// Interceptor para agregar token
+apiClient.interceptors.request.use((config) => {
+    const token = useAuthStore.getState().token;
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
+
+// Interceptor para manejar errores 401
+apiClient.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+        if (error.response?.status === 401) {
+            useAuthStore.getState().logout();
+            window.location.href = '/login';
+        }
+        return Promise.reject(error);
+    }
+);
+
+export default apiClient;
+```
+
+CARACTERÍSTICAS:
+  - Token JWT agregado automáticamente
+  - Logout automático en 401
+  - URL base configurable por entorno
+  - Manejo centralizado de errores
+
+
+3.2.4. ROUTING - REACT ROUTER
+------------------------------
+
+CONFIGURACIÓN (App.jsx):
+
+```javascript
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import PrivateRoute from './utils/PrivateRoute';
+
+function App() {
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                
+                <Route path="/dashboard" element={
+                    <PrivateRoute>
+                        <Dashboard />
+                    </PrivateRoute>
+                } />
+                
+                <Route path="/courses/:courseId" element={
+                    <PrivateRoute>
+                        <CourseDetail />
+                    </PrivateRoute>
+                } />
+            </Routes>
+        </BrowserRouter>
+    );
+}
+```
+
+RUTAS PROTEGIDAS:
+  - PrivateRoute verifica autenticación
+  - Redirige a /login si no está autenticado
+  - Protege todas las rutas que requieren login
+
+
+3.2.5. COMPONENTES PRINCIPALES
+-------------------------------
+
+ADMINDASHBOARD.JSX:
+  - Tabs: Cursos | Conceptos | Recursos
+  - Vista de todos los cursos
+  - Predicciones de riesgo por curso
+  - Gestión completa de conceptos y recursos
+
+TEACHERDASHBOARD.JX:
+  - Tabs: Cursos | Conceptos | Recursos
+  - Vista de cursos del profesor
+  - Creación de cursos
+  - Conceptos y recursos filtrados por categorías de sus cursos
+
+STUDENTDASHBOARD.JSX:
+  - Lista de cursos inscritos
+  - Cursos disponibles para inscribirse
+  - Sección de recomendaciones en la parte superior
+  - Acceso rápido a tareas
+
+RECOMENDACIONESSTUDENT.JSX:
+  - Lista de recomendaciones del estudiante
+  - Filtros: Todas / No vistas
+  - Información del recurso y tarea relacionada
+  - Botones para abrir recursos y marcar como visto
+  - Opción de descartar recomendaciones individuales
+
+
+3.2.6. DISEÑO Y ESTILOS
+------------------------
+
+SISTEMA DE DISEÑO MODERNO:
+
+Variables CSS (index.css):
+  - Colores primarios y gradientes
+  - Espaciado consistente
+  - Sombras y efectos visuales
+  - Transiciones suaves
+
+CARACTERÍSTICAS DE DISEÑO:
+  - Glassmorphism en navbar
+  - Cards con gradientes
+  - Animaciones suaves (fadeIn, slideUp)
+  - Diseño responsive
+  - Interfaz moderna y profesional
+
+
+================================================================================
+     PARTE III (CONTINUACIÓN): IMPLEMENTACIÓN TÉCNICA - BASE DE DATOS
+================================================================================
+
+3.3. BASE DE DATOS - POSTGRESQL
+================================================================================
+
+3.3.1. ESQUEMA COMPLETO DE BASE DE DATOS
+-----------------------------------------
+
+TABLAS PRINCIPALES:
+
+1. USERS (usuarios)
+   - id: PK
+   - correo: UNIQUE, NOT NULL
+   - contraseña_hash: NOT NULL
+   - nombre_completo: NOT NULL
+   - rol: ENUM (estudiante, docente, administrador)
+   - activo: BOOLEAN
+
+2. COURSES (cursos)
+   - id: PK
+   - titulo: NOT NULL
+   - descripcion: TEXT
+   - propietario_id: FK -> users.id
+   - fecha_creacion: TIMESTAMP
+
+3. ENROLLMENTS (inscripciones)
+   - id: PK
+   - estudiante_id: FK -> users.id
+   - curso_id: FK -> courses.id
+   - fecha_inscripcion: TIMESTAMP
+   - UNIQUE(estudiante_id, curso_id)
+
+4. TASKS (tareas)
+   - id: PK
+   - titulo: NOT NULL
+   - descripcion: TEXT
+   - curso_id: FK -> courses.id
+   - fecha_limite: TIMESTAMP
+   - fecha_creacion: TIMESTAMP
+
+5. SUBMISSIONS (entregas)
+   - id: PK
+   - estudiante_id: FK -> users.id
+   - tarea_id: FK -> tasks.id
+   - ruta_archivo: VARCHAR
+   - fecha_entrega: TIMESTAMP
+   - nota: FLOAT
+   - comentario: TEXT
+   - UNIQUE(estudiante_id, tarea_id)
+
+6. STUDENT_PROFILES (perfiles de estudiantes)
+   - id: PK
+   - estudiante_id: FK -> users.id (UNIQUE)
+   - motivacion: FLOAT (1-10)
+   - tiempo_disponible: FLOAT (1-10)
+   - horas_sueno: FLOAT (1-10)
+   - horas_estudio: FLOAT (1-10)
+   - disfrute_estudio: FLOAT (1-10)
+   - tranquilidad_lugar_estudio: FLOAT (1-10)
+   - presion_academica: FLOAT (1-10)
+   - genero: VARCHAR
+
+7. CONCEPTOS (conceptos pedagógicos)
+   - id: PK
+   - nombre: VARCHAR (UNIQUE, NOT NULL)
+   - descripcion: TEXT
+   - categoria: VARCHAR (ej: "Matemáticas", "Lenguaje")
+   - nivel: VARCHAR (ej: "Básico", "Intermedio")
+   - fecha_creacion: TIMESTAMP
+
+8. RECURSOS (recursos remediales)
+   - id: PK
+   - titulo: VARCHAR (NOT NULL)
+   - tipo: VARCHAR (video_youtube, pdf, ejercicio_interactivo, articulo)
+   - url: VARCHAR
+   - ruta_archivo: VARCHAR
+   - descripcion: TEXT
+   - duracion_minutos: INTEGER
+   - nivel_dificultad: VARCHAR (básico, intermedio, avanzado)
+   - autor: VARCHAR
+   - activo: BOOLEAN
+   - fecha_creacion: TIMESTAMP
+
+9. TAREA_CONCEPTOS (asociación tarea-concepto)
+   - id: PK
+   - tarea_id: FK -> tasks.id
+   - concepto_id: FK -> conceptos.id
+   - peso: NUMERIC (0.0-1.0)
+   - UNIQUE(tarea_id, concepto_id)
+
+10. RECURSO_CONCEPTOS (asociación recurso-concepto)
+    - id: PK
+    - recurso_id: FK -> recursos.id
+    - concepto_id: FK -> conceptos.id
+    - relevancia: NUMERIC (0.0-1.0)
+    - UNIQUE(recurso_id, concepto_id)
+
+11. RECOMENDACIONES_ESTUDIANTES
+    - id: PK
+    - estudiante_id: FK -> users.id
+    - tarea_id: FK -> tasks.id
+    - recurso_id: FK -> recursos.id
+    - fecha_recomendacion: TIMESTAMP
+    - vista: BOOLEAN
+    - fecha_vista: TIMESTAMP
+    - UNIQUE(estudiante_id, tarea_id, recurso_id)
+
+12. INTERACCIONES_RECURSOS
+    - id: PK
+    - estudiante_id: FK -> users.id
+    - recurso_id: FK -> recursos.id
+    - tipo_interaccion: VARCHAR (viewed, completed, rated)
+    - calificacion: INTEGER (1-5)
+    - tiempo_visto_segundos: INTEGER
+    - mejora_nota: BOOLEAN
+    - fecha_interaccion: TIMESTAMP
+
+13. ANNOUNCEMENTS (comunicados)
+    - id: PK
+    - titulo: VARCHAR
+    - contenido: TEXT
+    - curso_id: FK -> courses.id
+    - autor_id: FK -> users.id
+    - fecha_creacion: TIMESTAMP
+
+14. COMMENTS (comentarios)
+    - id: PK
+    - comunicado_id: FK -> announcements.id
+    - autor_id: FK -> users.id
+    - contenido: TEXT
+    - fecha_creacion: TIMESTAMP
+
+
+3.3.2. RELACIONES ENTRE TABLAS
+-------------------------------
+
+RELACIONES PRINCIPALES:
+
+Users (1) ──< (N) Courses (propietario_id)
+Users (1) ──< (N) Enrollments ──> (N) Courses
+Users (1) ──< (N) Submissions ──> (N) Tasks
+Tasks (1) ──< (N) Submissions
+Courses (1) ──< (N) Tasks
+Tasks (N) ──< (N) Conceptos (through TareaConceptos)
+Recursos (N) ──< (N) Conceptos (through RecursoConceptos)
+Users (1) ──< (N) RecomendacionesEstudiantes ──> (N) Recursos
+Users (1) ──< (N) StudentProfiles
+
+
+3.3.3. ÍNDICES Y OPTIMIZACIÓN
+------------------------------
+
+ÍNDICES CREADOS:
+
+- users.correo (UNIQUE INDEX)
+- users.id (PRIMARY KEY)
+- courses.propietario_id (INDEX)
+- enrollments.estudiante_id (INDEX)
+- enrollments.curso_id (INDEX)
+- tasks.curso_id (INDEX)
+- submissions.estudiante_id (INDEX)
+- submissions.tarea_id (INDEX)
+- tarea_conceptos.tarea_id (INDEX)
+- tarea_conceptos.concepto_id (INDEX)
+- recurso_conceptos.recurso_id (INDEX)
+- recurso_conceptos.concepto_id (INDEX)
+
+OPTIMIZACIONES:
+  - Índices en foreign keys para joins rápidos
+  - Constraints únicos para prevenir duplicados
+  - Cascadas en eliminación para mantener integridad
+
+
+================================================================================
+         PARTE III (CONTINUACIÓN): MICROSERVICIO DE MACHINE LEARNING
+================================================================================
+
+3.4. MICROSERVICIO DE MACHINE LEARNING
+================================================================================
+
+3.4.1. ARQUITECTURA DEL ML SERVICE
+-----------------------------------
+
+ESTRUCTURA:
+
+ml-service/
+├── main.py                    # Aplicación FastAPI
+├── core/
+│   └── config.py             # Configuración
+├── services/
+│   ├── data_service.py       # Acceso a datos
+│   ├── feature_engineering.py # Cálculo de features
+│   └── model_service.py      # Entrenamiento y predicción
+├── models/                    # Modelos entrenados (.pkl)
+└── requirements.txt
+
+
+3.4.2. FEATURE ENGINEERING
+---------------------------
+
+FEATURES PREDICTIVAS (12 TOTAL):
+
+FEATURES DEL CUESTIONARIO (8):
+  1. motivacion: Nivel de motivación (1-10)
+  2. tiempo_disponible: Tiempo disponible para estudiar (1-10)
+  3. horas_sueno: Horas de sueño promedio (1-10)
+  4. horas_estudio: Horas de estudio semanales (1-10)
+  5. disfrute_estudio: Gusto por estudiar (1-10)
+  6. tranquilidad_lugar_estudio: Tranquilidad del lugar (1-10)
+  7. presion_academica: Presión académica percibida (1-10)
+  8. genero: Variable categórica (Masculino, Femenino, Otro)
+
+FEATURES TRANSACCIONALES (4):
+  1. submission_delay_rate: Tasa de retraso en entregas (0.0-1.0)
+  2. non_submission_rate: Tasa de no entrega (0.0-1.0)
+  3. average_grade: Promedio de notas (normalizado 0.0-1.0)
+  4. grade_variability: Variabilidad de notas (0.0-1.0)
+
+CÁLCULO DE FEATURES TRANSACCIONALES:
+
+```python
+def calculate_transactional_features(student_id, course_id):
+    # Obtener todas las entregas del estudiante en el curso
+    submissions = get_submissions(student_id, course_id)
+    
+    if not submissions:
+        return default_features()  # Valores por defecto si no hay datos
+    
+    # 1. Tasa de retraso
+    delayed = sum(1 for s in submissions if s.fecha_entrega > s.task.fecha_limite)
+    delay_rate = delayed / len(submissions) if submissions else 0.0
+    
+    # 2. Tasa de no entrega
+    all_tasks = get_tasks_by_course(course_id)
+    non_submission_rate = 1.0 - (len(submissions) / len(all_tasks))
+    
+    # 3. Promedio de notas
+    grades = [s.nota for s in submissions if s.nota is not None]
+    avg_grade = sum(grades) / len(grades) / 7.0 if grades else 0.5  # Normalizado
+    
+    # 4. Variabilidad
+    if len(grades) > 1:
+        variance = np.var(grades)
+        variability = variance / 49.0  # Normalizado (7^2)
+    else:
+        variability = 0.0
+    
+    return {
+        'submission_delay_rate': delay_rate,
+        'non_submission_rate': non_submission_rate,
+        'average_grade': avg_grade,
+        'grade_variability': variability
+    }
+```
+
+
+3.4.3. MODELO DE PREDICCIÓN
+----------------------------
+
+ALGORITMO: Random Forest Classifier
+
+PARÁMETROS:
+  - n_estimators: 100 (número de árboles)
+  - max_depth: 10 (profundidad máxima)
+  - class_weight: 'balanced' (balanceo de clases)
+  - random_state: 42 (reproducibilidad)
+
+TARGET:
+  - Riesgo Alto: 1
+  - Riesgo Bajo: 0
+
+DEFINICIÓN DE RIESGO:
+  - Alto: Promedio de notas < 4.0 o tasa de no entrega > 50%
+  - Bajo: Resto de casos
+
+MÉTRICAS ACTUALES:
+  - Accuracy: 80.00%
+  - Precision: 84.29%
+  - Recall: 80.00%
+  - F1-Score: 75.20%
+
+
+3.4.4. ENDPOINTS DEL ML SERVICE
+--------------------------------
+
+POST /train
+  - Entrena el modelo con datos históricos
+  - Retorna métricas de evaluación
+  - Guarda el modelo entrenado en models/
+
+POST /predict
+  - Predice riesgo para un estudiante en un curso
+  - Request: {student_id, course_id}
+  - Response: {risk_level, risk_score, confidence, features}
+
+GET /predict/batch
+  - Predice riesgo para todos los estudiantes de un curso
+  - Query param: course_id
+  - Response: Lista de predicciones
+
+GET /health
+  - Health check del servicio
+
+
+3.4.5. INTEGRACIÓN CON BACKEND
+-------------------------------
+
+LLAMADAS DESDE BACKEND:
+
+```python
+import httpx
+
+async def get_ml_prediction(student_id: int, course_id: int):
+    async with httpx.AsyncClient() as client:
+        response = await client.post(
+            f"{ML_SERVICE_URL}/predict",
+            json={"student_id": student_id, "course_id": course_id}
+        )
+        return response.json()
+```
+
+USO EN ENDPOINTS:
+  - GET /ml/student/{student_id}/course/{course_id}
+  - GET /ml/course/{course_id} (batch)
+
+
+================================================================================
+      PARTE IV: FUNCIONALIDADES COMPLETAS DEL SISTEMA
+================================================================================
+
+4.1. GESTIÓN DE CURSOS
+================================================================================
+
+FUNCIONALIDADES:
+
+PARA DOCENTES:
+  - Crear nuevos cursos
+  - Ver sus cursos creados
+  - Editar información del curso
+  - Ver estudiantes inscritos
+  - Crear tareas en el curso
+
+PARA ESTUDIANTES:
+  - Ver cursos disponibles
+  - Inscribirse en cursos
+  - Ver cursos en los que está inscrito
+  - Acceder a tareas y materiales
+
+PARA ADMINISTRADORES:
+  - Ver todos los cursos de la plataforma
+  - Ver propietarios de cursos
+  - Gestionar cursos de cualquier docente
+
+FLUJO COMPLETO:
+
+1. Docente crea curso:
+   POST /courses/ → {titulo, descripcion}
+   → Se crea curso con propietario_id = docente.id
+
+2. Estudiante se inscribe:
+   POST /enrollments/ → {course_id}
+   → Se crea registro en enrollments
+
+3. Visualización:
+   - Docente: GET /courses/me (sus cursos)
+   - Estudiante: GET /enrollments/me/courses (cursos inscritos)
+   - Admin: GET /courses/ (todos los cursos)
+
+
+4.2. SISTEMA DE TAREAS Y ENTREGAS
+================================================================================
+
+CREACIÓN DE TAREAS:
+
+Por Docente:
+  1. Accede al detalle del curso
+  2. Crea nueva tarea con:
+     - Título y descripción
+     - Fecha límite
+     - Conceptos asociados (opcional, pero recomendado)
+  3. Los estudiantes pueden ver la tarea inmediatamente
+
+ASOCIACIÓN DE CONCEPTOS:
+
+Importante: Los conceptos se asocian DESPUÉS de crear la tarea:
+  POST /tasks/{task_id}/conceptos
+  Body: {concepto_ids: [1, 2, 3]}
+
+ENTREGA DE TAREAS:
+
+Por Estudiante:
+  1. Ve la lista de tareas del curso
+  2. Selecciona una tarea
+  3. Sube archivo (PDF, DOC, etc.)
+  4. El archivo se guarda en uploads/submissions/
+  5. Se crea registro en submissions con estado "pendiente"
+
+CALIFICACIÓN:
+
+Por Docente:
+  1. Ve lista de entregas de una tarea
+  2. Descarga el archivo del estudiante
+  3. Asigna nota (1.0-7.0) y comentario
+  4. Sistema detecta si nota < 4.0
+  5. Si nota baja, se dispara sistema de recomendación
+
+
+4.3. SISTEMA DE RECOMENDACIÓN AUTOMÁTICA
+================================================================================
+
+FLUJO COMPLETO DE RECOMENDACIÓN:
+
+PASO 1: TRIGGER (Calificación con nota baja)
+  - Docente califica entrega: PUT /submissions/{id} → {nota: 3.5}
+  - Sistema detecta: nota < 4.0 (umbral)
+
+PASO 2: EXTRACCIÓN DE CONCEPTOS
+  - Obtiene conceptos asociados a la tarea fallida
+  - Query: SELECT concepto_id FROM tarea_conceptos WHERE tarea_id = ?
+
+PASO 3: BÚSQUEDA DE RECURSOS
+  - Busca recursos que cubran esos conceptos
+  - Query: SELECT recursos.* FROM recursos 
+           INNER JOIN recurso_conceptos ON recursos.id = recurso_conceptos.recurso_id
+           WHERE concepto_id IN (?) AND activo = TRUE
+
+PASO 4: FILTRADO
+  - Elimina recursos ya recomendados para esta tarea
+  - Evita spam de recomendaciones
+
+PASO 5: PRIORIZACIÓN
+  - Ordena por:
+    a) Número de conceptos coincidentes (más es mejor)
+    b) Nivel de dificultad (básico > intermedio > avanzado)
+    c) Duración (más cortos primero)
+
+PASO 6: LIMITACIÓN
+  - Toma máximo 3 recursos (configurable)
+
+PASO 7: PERSISTENCIA
+  - Crea registros en recomendaciones_estudiantes
+  - Establece fecha_recomendacion = NOW()
+  - Establece vista = FALSE
+
+PASO 8: VISUALIZACIÓN
+  - Estudiante ve recomendaciones en su dashboard
+  - Puede filtrar por "Todas" o "No vistas"
+  - Puede abrir recursos directamente
+  - Puede marcar como vista o descartar
+
+
+4.4. PREDICCIÓN DE RIESGO ACADÉMICO
+================================================================================
+
+FUNCIONAMIENTO:
+
+1. RECOLECCIÓN DE DATOS:
+   - Al registrarse, estudiante completa cuestionario (8 features)
+   - Sistema calcula features transaccionales (4 features)
+   - Total: 12 features
+
+2. PREDICCIÓN:
+   - Modelo ML procesa las 12 features
+   - Clasifica en: Riesgo Alto o Riesgo Bajo
+   - Retorna:
+     * risk_level: "alto" o "bajo"
+     * risk_score: 0.0-1.0 (probabilidad)
+     * confidence: 0.0-1.0 (confianza del modelo)
+     * features: Valores de todas las features
+
+3. VISUALIZACIÓN PARA ADMINISTRADORES:
+   - Dashboard muestra estudiantes por nivel de riesgo
+   - Tabla con métricas detalladas
+   - Filtros por curso
+
+4. INTERVENCIÓN:
+   - Administradores pueden identificar estudiantes en riesgo temprano
+   - Acción preventiva antes de que los problemas ocurran
+
+
+4.5. GESTIÓN DE CONCEPTOS Y RECURSOS
+================================================================================
+
+CONCEPTOS:
+
+Creación:
+  - Admin o Docente crea concepto
+  - Define: nombre, descripción, categoría, nivel
+  - Ejemplo: "Factorización de Binomios", categoría: "Álgebra"
+
+Uso:
+  - Se asocian a tareas al crearlas
+  - Permiten identificar qué temas se están evaluando
+
+RECURSOS:
+
+Creación:
+  - Admin o Docente crea recurso
+  - Define: título, tipo, URL, descripción, nivel de dificultad
+  - Asocia conceptos que cubre
+  - Ejemplo: Video YouTube sobre "Factorización de Binomios"
+
+Tipos de Recursos:
+  - video_youtube: Enlace a video
+  - pdf: Archivo PDF local
+  - ejercicio_interactivo: Enlace a ejercicio
+  - articulo: Artículo educativo
+
+FILTRADO PARA PROFESORES:
+
+Los profesores solo ven:
+  - Conceptos de categorías relacionadas con sus cursos
+  - Recursos asociados a esos conceptos
+
+Lógica:
+  1. Obtener cursos del profesor
+  2. Obtener tareas de esos cursos
+  3. Obtener conceptos de esas tareas
+  4. Obtener categorías únicas
+  5. Filtrar conceptos y recursos por esas categorías
+
+
+================================================================================
+                    PARTE V: SEGURIDAD Y AUTENTICACIÓN
+================================================================================
+
+5.1. SISTEMA DE AUTENTICACIÓN JWT
+================================================================================
+
+FLUJO DE AUTENTICACIÓN:
+
+1. LOGIN:
+   - Usuario envía email y password
+   - Backend verifica credenciales
+   - Si válido, genera token JWT
+   - Token incluye: email (sub), expiración
+
+2. ALMACENAMIENTO:
+   - Token guardado en localStorage del navegador
+   - Frontend envía token en header Authorization
+
+3. VALIDACIÓN:
+   - Cada request incluye: Authorization: Bearer {token}
+   - Backend valida token y extrae usuario
+   - Si inválido o expirado, retorna 401
+
+4. RENOVACIÓN:
+   - Token expira después de 30 minutos (configurable)
+   - Usuario debe hacer login nuevamente
+
+SEGURIDAD:
+  - Passwords hasheados con bcrypt
+  - Tokens firmados con SECRET_KEY
+  - HTTPS en producción (recomendado)
+
+
+5.2. AUTORIZACIÓN Y PERMISOS
+================================================================================
+
+ROLES:
+
+1. ESTUDIANTE:
+   - Ver sus cursos inscritos
+   - Entregar tareas
+   - Ver sus recomendaciones
+   - Ver comunicados
+   - Comentar en foro
+
+2. DOCENTE:
+   - Crear y gestionar sus cursos
+   - Crear tareas y calificar
+   - Ver estudiantes de sus cursos
+   - Crear comunicados
+   - Gestionar conceptos y recursos (filtrados)
+
+3. ADMINISTRADOR:
+   - Acceso completo a todo
+   - Ver todos los cursos
+   - Gestionar usuarios
+   - Ver todas las predicciones
+   - Gestionar conceptos y recursos (sin filtros)
+
+VALIDACIÓN:
+  - Cada endpoint valida el rol del usuario
+  - HTTPException 403 si no tiene permisos
+
+
+================================================================================
+              PARTE VI: DESPLIEGUE Y OPERACIONES
+================================================================================
+
+6.1. INSTALACIÓN LOCAL
+================================================================================
+
+REQUISITOS:
+  - Python 3.11+
+  - Node.js 18+
+  - PostgreSQL 14+
+  - npm o yarn
+
+PASOS:
+
+1. Clonar repositorio
+2. Crear base de datos PostgreSQL
+3. Configurar variables de entorno (.env)
+4. Instalar dependencias backend (pip install -r requirements.txt)
+5. Instalar dependencias frontend (npm install)
+6. Instalar dependencias ML service
+7. Ejecutar migraciones (scripts SQL)
+8. Iniciar servicios:
+   - Backend: uvicorn app.main:app --reload
+   - ML Service: uvicorn main:app --reload --port 8001
+   - Frontend: npm run dev
+
+
+6.2. DESPLIEGUE EN PRODUCCIÓN
+================================================================================
+
+OPCIÓN RECOMENDADA (GRATIS):
+
+- Supabase: Base de datos PostgreSQL
+- Render: Backend y ML Service
+- Vercel: Frontend
+
+CARACTERÍSTICAS:
+  - 100% gratis (con limitaciones)
+  - SSL automático
+  - Deploy automático desde GitHub
+  - Variables de entorno configurables
+
+VER: GUIA_DESPLIEGUE_GRATIS_PASO_A_PASO.md para instrucciones completas
+
+
+================================================================================
+           PARTE VII: FLUJOS DE USUARIO COMPLETOS
+================================================================================
+
+7.1. FLUJO ESTUDIANTE - RECIBIR RECOMENDACIÓN
+================================================================================
+
+1. Estudiante entrega tarea
+2. Docente califica con nota 3.5 (< 4.0)
+3. Sistema detecta nota baja automáticamente
+4. Sistema busca conceptos de la tarea
+5. Sistema encuentra recursos relacionados
+6. Sistema crea 3 recomendaciones
+7. Estudiante accede a su dashboard
+8. Ve sección "Recursos Recomendados"
+9. Ve 3 recursos recomendados con:
+   - Nombre del recurso
+   - Tarea relacionada
+   - Descripción
+   - Tipo y duración
+10. Click en "Ver Recurso" abre el contenido
+11. Después de revisar, marca como "vista"
+12. Opcionalmente puede descartar recomendación
+
+
+7.2. FLUJO DOCENTE - CONFIGURAR SISTEMA
+================================================================================
+
+1. Docente crea curso
+2. Docente crea conceptos (o usa existentes)
+3. Docente crea tarea
+4. Docente asocia conceptos a la tarea
+5. Estudiantes entregan tarea
+6. Docente califica entregas
+7. Sistema automáticamente genera recomendaciones para notas bajas
+8. Docente puede ver qué recomendaciones se generaron
+
+
+7.3. FLUJO ADMINISTRADOR - MONITOREAR RIESGO
+================================================================================
+
+1. Administrador accede a dashboard
+2. Ve todos los cursos de la plataforma
+3. Selecciona un curso
+4. Ve "Predicciones de Riesgo"
+5. Ve tabla con:
+   - Todos los estudiantes del curso
+   - Nivel de riesgo (alto/bajo)
+   - Score de riesgo (0-100%)
+   - Features explicativas
+6. Identifica estudiantes en riesgo alto
+7. Puede tomar acciones preventivas
+
+
+================================================================================
+                        CONCLUSIÓN
+================================================================================
+
+La Plataforma Académica Inteligente (PAI) es un sistema completo que:
+
+1. RESUELVE PROBLEMÁTICAS REALES:
+   - Detección tardía de problemas → Predicción temprana
+   - Falta de personalización → Recomendación automática
+   - Brecha entre nota y acción → Sistema de recomendación integrado
+
+2. TECNOLOGÍA MODERNA:
+   - Stack actual y escalable
+   - Arquitectura de microservicios
+   - Machine Learning integrado
+
+3. EXPERIENCIA DE USUARIO:
+   - Interfaz moderna y profesional
+   - Flujos intuitivos
+   - Personalización automática
+
+4. ESCALABILIDAD:
+   - Código modular y mantenible
+   - Fácil agregar funcionalidades
+   - Preparado para crecimiento
+
+5. VALOR PARA STAKEHOLDERS:
+   - Estudiantes: Mejor aprendizaje
+   - Docentes: Herramientas poderosas
+   - Instituciones: Datos y predicciones
+
+La plataforma transforma sistemas educativos de "archivadores digitales" a
+"tutores digitales activos" que realmente ayudan a los estudiantes a mejorar.
+
+
+================================================================================
+                        FIN DE LA DOCUMENTACIÓN
+================================================================================
+
+VERSIÓN: 1.0.0
+FECHA: Diciembre 2024
+ÚLTIMA ACTUALIZACIÓN: Diciembre 2024
+
+Para más información técnica específica, consultar:
+- GUIA_FUNCIONAMIENTO_SISTEMA.txt
+- ANALISIS_ENFOQUE_RECOMENDACIONES.md
+- REPORTE_CLASIFICACION_ML.md
+
+Para despliegue:
+- GUIA_DESPLIEGUE_GRATIS_PASO_A_PASO.md
+- RESUMEN_DESPLIEGUE_GRATIS.md
+
+================================================================================

@@ -56,6 +56,13 @@ app.include_router(announcements.router, prefix="/announcements", tags=["announc
 app.include_router(ml_predictions.router, prefix="/ml", tags=["ML Predictions"])
 app.include_router(student_profiles.router, prefix=f"{settings.API_V1_STR}/student-profiles", tags=["Student Profiles"])
 
+# --- Routers del Sistema de Recomendación de Contenido Remedial ---
+from app.api.endpoints import conceptos, recursos, recomendaciones, tareas_conceptos
+app.include_router(conceptos.router, prefix="/conceptos", tags=["Conceptos"])
+app.include_router(recursos.router, prefix="/recursos", tags=["Recursos"])
+app.include_router(recomendaciones.router, prefix="/recomendaciones", tags=["Recomendaciones"])
+app.include_router(tareas_conceptos.router, prefix="", tags=["Tareas-Conceptos"])
+
 @app.get("/", tags=["Root"])
 def read_root():
     return {"message": "Welcome to PAI API! Visit /docs for API documentation."}

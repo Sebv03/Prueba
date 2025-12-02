@@ -221,6 +221,24 @@ async def update_existing_submission(
             )
     
     submission = crud_submission.update_submission(db, db_submission=db_submission, submission_in=submission_in)
+    
+    # 🆕 NUEVO: Generar recomendaciones si la nota es baja
+    if submission_in.grade is not None and submission_in.grade < 4.0:
+        try:
+            from app.services.recommendation_service import RecommendationService
+            recommendation_service = RecommendationService(db=db, umbral_nota=4.0)
+            recursos_recomendados = recommendation_service.generate_recommendations_for_low_grade(
+                estudiante_id=submission.estudiante_id,
+                tarea_id=submission.tarea_id,
+                nota=submission_in.grade
+            )
+            print(f"✅ Generadas {len(recursos_recomendados)} recomendaciones para estudiante {submission.estudiante_id} en tarea {submission.tarea_id}")
+        except Exception as e:
+            # No fallar la calificación si hay error en recomendaciones
+            print(f"⚠️  Error al generar recomendaciones: {e}")
+            import traceback
+            traceback.print_exc()
+    
     # Asegurar que submitted_at siempre tenga un valor válido
     submitted_at = submission.fecha_entrega
     if submitted_at is None:

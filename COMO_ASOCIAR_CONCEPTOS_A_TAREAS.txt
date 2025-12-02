@@ -1,0 +1,339 @@
+================================================================================
+CÓMO ASOCIAR CONCEPTOS A TAREAS - GUÍA PARA PROFESORES
+================================================================================
+
+NUEVA FUNCIONALIDAD: Ahora puedes asociar conceptos pedagógicos a tus tareas
+directamente desde el formulario de creación.
+================================================================================
+
+
+PASO A PASO: CREAR UNA TAREA CON CONCEPTOS
+================================================================================
+
+1. Ve a tu Curso
+   - Desde el Dashboard de Docente, click en el curso donde quieres crear la tarea
+   - O ve directamente a la URL del curso
+
+2. Abre el Formulario de Creación de Tarea
+   - En la página del curso, verás la sección "Crear Nueva Tarea"
+   - Haz click en el formulario (ya está expandido)
+
+3. Completa los Campos Básicos
+   - Título: Nombre de la tarea (ej: "Análisis de Textos Argumentativos")
+   - Descripción: Explicación de la tarea (opcional)
+   - Fecha Límite: Cuándo deben entregar los estudiantes
+
+4. Selecciona Conceptos Relacionados
+   - Scroll hacia abajo hasta ver la sección "Conceptos Relacionados"
+   - Los conceptos están organizados por categoría:
+     * Comprensión Lectora
+     * Análisis de Textos
+     * Lenguaje
+     * Argumentación
+     * Comunicación
+   - Marca los checkboxes de los conceptos que están relacionados con tu tarea
+   - Puedes seleccionar múltiples conceptos
+   - Verás un contador: "✓ X concepto(s) seleccionado(s)"
+
+5. Crea la Tarea
+   - Click en el botón "Crear Tarea"
+   - El sistema creará la tarea Y asociará automáticamente los conceptos seleccionados
+
+
+EJEMPLO PRÁCTICO: TAREA DE LENGUAJE PAES
+================================================================================
+
+Supongamos que quieres crear una tarea sobre "Análisis de Textos Argumentativos":
+
+1. Título: "Análisis de Textos Argumentativos"
+
+2. Descripción: 
+   "Los estudiantes deben leer un texto argumentativo y analizar su estructura,
+    identificar los argumentos utilizados y evaluar su efectividad."
+
+3. Fecha Límite: [Fecha futura]
+
+4. Conceptos Relacionados - Seleccionarías:
+   ✅ Estructura del Texto Argumentativo
+   ✅ Tipos de Argumentos
+   ✅ Análisis de Textos No Literarios
+   ✅ Comprensión Lectora Crítica (opcional)
+
+5. Click en "Crear Tarea"
+
+RESULTADO:
+----------
+- La tarea se crea correctamente
+- Los 4 conceptos se asocian automáticamente a la tarea
+- Cuando un estudiante obtenga una nota < 4.0 en esta tarea, el sistema
+  automáticamente buscará recursos que cubran estos conceptos y generará
+  recomendaciones personalizadas.
+
+
+VENTAJAS DE ASOCIAR CONCEPTOS
+================================================================================
+
+✅ Recomendaciones Automáticas:
+   - Cuando un estudiante obtiene nota baja, el sistema busca recursos
+     relacionados con los conceptos de la tarea
+   - No necesitas hacer nada manual, es completamente automático
+
+✅ Precisión:
+   - Los recursos recomendados serán específicos para los temas que el
+     estudiante necesita reforzar
+
+✅ Escalabilidad:
+   - Una vez configurado, el sistema funciona para todos los estudiantes
+     automáticamente
+
+
+¿QUÉ PASA SI NO SELECCIONO CONCEPTOS?
+================================================================================
+
+La selección de conceptos es OPCIONAL:
+- La tarea se creará normalmente
+- Los campos básicos (título, descripción, fecha) son suficientes
+- SIN EMBARGO: Si no hay conceptos asociados, NO se generarán recomendaciones
+  automáticas cuando un estudiante obtenga nota baja
+
+RECOMENDACIÓN:
+- Siempre selecciona al menos 1-3 conceptos relacionados
+- Esto activará el sistema de recomendaciones para esa tarea
+
+
+¿CÓMO SELECCIONAR LOS CONCEPTOS CORRECTOS?
+================================================================================
+
+Pregúntate:
+1. ¿Qué habilidades o conocimientos evalúa esta tarea?
+   Ejemplo: Si la tarea es sobre ecuaciones, selecciona conceptos de Álgebra
+
+2. ¿Qué conceptos debe dominar el estudiante para tener éxito?
+   Ejemplo: Para analizar textos, necesita "Comprensión Lectora" y "Análisis"
+
+3. ¿Hay conceptos específicos del currículo PAES?
+   Ejemplo: Para Lenguaje PAES, selecciona conceptos de "Comprensión Lectora"
+   y "Análisis de Textos"
+
+CONSEJO:
+- Selecciona entre 2-5 conceptos por tarea
+- Demasiados conceptos pueden hacer las recomendaciones menos específicas
+- Pocos conceptos aseguran que las recomendaciones sean precisas
+
+
+ORGANIZACIÓN DE CONCEPTOS
+================================================================================
+
+Los conceptos están organizados por categorías para facilitar la búsqueda:
+
+COMPRENSIÓN LECTORA:
+- Comprensión Lectora Literal
+- Comprensión Lectora Inferencial
+- Comprensión Lectora Crítica
+- Extracción de Información Explícita
+- Inferencia de Información Implícita
+
+ANÁLISIS DE TEXTOS:
+- Análisis de Textos Literarios
+- Análisis de Textos No Literarios
+- Identificación de Género Literario
+- Análisis de Figuras Literarias
+- Análisis de Tipo de Texto
+
+LENGUAJE:
+- Uso Correcto de Conectores
+- Cohesión y Coherencia Textual
+- Vocabulario Contextual
+- Morfología y Formación de Palabras
+- Reglas Ortográficas Básicas
+
+ARGUMENTACIÓN:
+- Estructura del Texto Argumentativo
+- Tipos de Argumentos
+- Falacias Argumentativas
+
+COMUNICACIÓN:
+- Estrategias Discursivas
+- Propósito Comunicativo
+- Registro y Nivel de Lenguaje
+
+
+INTERFAZ DEL FORMULARIO
+================================================================================
+
+El selector de conceptos muestra:
+
+┌─────────────────────────────────────────────────────┐
+│ Conceptos Relacionados (Opcional):                  │
+│                                                     │
+│ [Texto explicativo]                                 │
+│                                                     │
+│ ┌─────────────────────────────────────────────┐   │
+│ │ COMPRENSIÓN LECTORA                         │   │
+│ │ ☐ Comprensión Lectora Literal              │   │
+│ │ ☐ Comprensión Lectora Inferencial          │   │
+│ │                                             │   │
+│ │ ANÁLISIS DE TEXTOS                          │   │
+│ │ ☑ Estructura del Texto Argumentativo       │   │
+│ │ ☑ Tipos de Argumentos                      │   │
+│ │ ☐ Análisis de Textos Literarios            │   │
+│ └─────────────────────────────────────────────┘   │
+│                                                     │
+│ ✓ 2 concepto(s) seleccionado(s)                    │
+└─────────────────────────────────────────────────────┘
+
+
+CARACTERÍSTICAS DE LA INTERFAZ
+================================================================================
+
+✅ Agrupación por Categoría:
+   - Los conceptos están organizados por categorías para fácil navegación
+
+✅ Búsqueda Visual:
+   - Cada concepto muestra su nombre y una breve descripción
+   - Los conceptos seleccionados se destacan en azul
+
+✅ Scroll Automático:
+   - Si hay muchos conceptos, puedes hacer scroll dentro del área
+   - Altura máxima: 200px
+
+✅ Indicador de Selección:
+   - Contador visible mostrando cuántos conceptos has seleccionado
+
+
+ERRORES COMUNES Y SOLUCIONES
+================================================================================
+
+PROBLEMA: No veo ningún concepto disponible
+SOLUCIÓN:
+- Un administrador debe crear conceptos primero
+- Ve al Dashboard de Administrador → Pestaña "Conceptos"
+- O contacta al administrador para que los cree
+
+PROBLEMA: La tarea se creó pero los conceptos no se asociaron
+SOLUCIÓN:
+- Verifica que tengas conexión a internet
+- Verifica que seas el docente propietario del curso
+- Puedes asociar los conceptos manualmente después usando el endpoint
+  POST /tasks/{task_id}/conceptos
+
+PROBLEMA: No encuentro el concepto que necesito
+SOLUCIÓN:
+- Verifica si existe en la lista
+- Si no existe, un administrador debe crearlo primero
+- Puedes sugerir la creación de nuevos conceptos al administrador
+
+
+PREGUNTAS FRECUENTES
+================================================================================
+
+P: ¿Puedo agregar conceptos a una tarea después de crearla?
+R: Sí, puedes usar el endpoint API POST /tasks/{task_id}/conceptos o esperar
+   a que se implemente la funcionalidad en el frontend para editar tareas.
+
+P: ¿Puedo quitar conceptos de una tarea?
+R: Sí, puedes eliminar las asociaciones usando DELETE /tasks/{task_id}/conceptos
+   o editando la tarea (funcionalidad pendiente en frontend).
+
+P: ¿Cuántos conceptos debo seleccionar?
+R: Se recomienda entre 2-5 conceptos. Demasiados pueden hacer las
+   recomendaciones menos específicas.
+
+P: ¿Los conceptos son obligatorios?
+R: No, son opcionales. Pero sin conceptos no se generarán recomendaciones
+   automáticas.
+
+P: ¿Qué pasa si selecciono conceptos incorrectos?
+R: Los estudiantes recibirán recomendaciones incorrectas. Es importante
+   seleccionar conceptos que realmente estén relacionados con la tarea.
+
+
+FLUJO COMPLETO: DESDE CREAR TAREA HASTA RECOMENDACIÓN
+================================================================================
+
+1. PROFESOR crea tarea con conceptos asociados
+   └─> Tarea guardada en BD
+   └─> Conceptos asociados en tabla tarea_conceptos
+
+2. ESTUDIANTE entrega la tarea
+   └─> Submission creada en BD
+
+3. PROFESOR califica con nota < 4.0
+   └─> Sistema detecta nota baja automáticamente
+   └─> Motor de recomendación se activa
+
+4. SISTEMA busca conceptos de la tarea
+   └─> Consulta tabla tarea_conceptos
+   └─> Obtiene lista de conceptos
+
+5. SISTEMA busca recursos relacionados
+   └─> Consulta recurso_conceptos
+   └─> Encuentra recursos que cubren esos conceptos
+
+6. SISTEMA prioriza y selecciona recursos
+   └─> Ordena por relevancia
+   └─> Selecciona hasta 3 recursos
+
+7. SISTEMA crea recomendaciones
+   └─> Guarda en tabla recomendaciones_estudiantes
+
+8. ESTUDIANTE ve recomendaciones
+   └─> Aparecen en su dashboard
+   └─> Puede revisar los recursos recomendados
+
+
+EJEMPLO COMPLETO CON DATOS REALES
+================================================================================
+
+CURSO: Lenguaje y Comunicación - PAES
+PROFESOR: Prof. María González
+TAREA: "Análisis de Textos Argumentativos"
+
+CONCEPTOS SELECCIONADOS:
+✅ Estructura del Texto Argumentativo
+✅ Tipos de Argumentos
+✅ Análisis de Textos No Literarios
+
+ESTUDIANTE: Juan Pérez
+NOTA OBTENIDA: 3.2 (menor a 4.0)
+
+RECURSOS RECOMENDADOS AUTOMÁTICAMENTE:
+1. "Textos Argumentativos: Estructura y Análisis" (Video, 25 min)
+   - Cubre: Estructura del Texto Argumentativo, Análisis de Textos No Literarios
+
+2. "Tipos de Argumentos en la PAES" (Artículo, 20 min)
+   - Cubre: Tipos de Argumentos, Estructura del Texto Argumentativo
+
+3. "Análisis de Textos No Literarios para PAES" (Video, 18 min)
+   - Cubre: Análisis de Textos No Literarios
+
+RESULTADO:
+- Juan ve estas 3 recomendaciones en su dashboard
+- Puede revisarlas para mejorar su comprensión
+- En la próxima evaluación, probablemente obtendrá mejor nota
+
+
+CONSEJOS FINALES
+================================================================================
+
+✅ SIEMPRE asocia conceptos a tus tareas para activar las recomendaciones
+
+✅ SELECCIONA conceptos específicos y relevantes (no demasiados)
+
+✅ REVISA la lista de conceptos disponibles antes de crear la tarea
+   para saber cuáles usar
+
+✅ Si necesitas un concepto que no existe, solicítalo al administrador
+
+✅ Verifica que los conceptos estén correctamente asociados después
+   de crear la tarea (esto se puede hacer consultando la API)
+
+
+================================================================================
+FIN DEL DOCUMENTO
+================================================================================
+
+Para más información técnica, consulta GUIA_FUNCIONAMIENTO_SISTEMA.txt
+Para ver un ejemplo práctico completo, consulta EJEMPLO_PRACTICO_LENGUAJE_PAES.txt
+
+

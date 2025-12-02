@@ -1,6 +1,8 @@
 // frontend/src/components/AdminDashboard.jsx
 import React, { useState, useEffect } from 'react';
 import apiClient from '../services/api';
+import ConceptosManager from './ConceptosManager';
+import RecursosManager from './RecursosManager';
 
 const AdminDashboard = ({ user }) => {
     const [courses, setCourses] = useState([]);
@@ -10,6 +12,7 @@ const AdminDashboard = ({ user }) => {
     const [predictions, setPredictions] = useState([]);
     const [loadingPredictions, setLoadingPredictions] = useState(false);
     const [creatingCourse, setCreatingCourse] = useState(false);
+    const [activeTab, setActiveTab] = useState('courses'); // Tab inicial: 'courses', 'conceptos', 'recursos'
 
     // Cargar todos los cursos
     const fetchCourses = async () => {
@@ -121,34 +124,148 @@ const AdminDashboard = ({ user }) => {
     }
 
     return (
-        <div>
-            <div className="card mb-8" style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', border: 'none' }}>
-                <h1 className="text-2xl font-semibold text-white mb-4">Dashboard de Administrador</h1>
-                <p className="text-white" style={{ opacity: 0.9 }}>
+        <div className="animate-fadeIn">
+            <div className="card card-gradient mb-xl animate-slideUp" style={{ 
+                border: 'none',
+                boxShadow: 'var(--shadow-2xl)'
+            }}>
+                <h1 className="text-white mb-md" style={{ 
+                    fontSize: '2.5rem',
+                    fontWeight: '800',
+                    marginBottom: '0.75rem'
+                }}>
+                    Dashboard de Administrador
+                </h1>
+                <p className="text-white" style={{ 
+                    opacity: 0.95,
+                    fontSize: '1rem',
+                    lineHeight: '1.6'
+                }}>
                     Gestiona cursos y visualiza predicciones de riesgo académico
                 </p>
             </div>
 
             {error && (
-                <div className="alert alert-error mb-lg">
-                    <p>{error}</p>
+                <div className="alert alert-error mb-lg animate-fadeIn">
+                    <p style={{ margin: 0 }}>{error}</p>
                 </div>
             )}
 
-            {/* Botón para crear curso de prueba */}
-            <div className="card mb-lg">
-                <h2 className="text-xl font-semibold mb-4">Acciones Rápidas</h2>
-                <button
-                    onClick={createTestCourseAndAssignUsers}
-                    disabled={creatingCourse}
-                    className="btn btn-primary"
-                >
-                    {creatingCourse ? 'Creando...' : 'Crear Curso de Prueba y Asignar Usuarios'}
-                </button>
+            {/* Tabs de Navegación Modernos */}
+            <div className="card mb-lg animate-slideUp">
+                <div style={{ 
+                    display: 'flex', 
+                    gap: '0.5rem', 
+                    borderBottom: '2px solid var(--border-color-light)',
+                    marginBottom: '1rem'
+                }}>
+                    <button
+                        onClick={() => setActiveTab('courses')}
+                        className="btn-tab"
+                        style={{
+                            padding: '0.875rem 1.75rem',
+                            border: 'none',
+                            background: activeTab === 'courses' ? 'var(--primary-gradient)' : 'transparent',
+                            color: activeTab === 'courses' ? 'white' : 'var(--text-secondary)',
+                            fontWeight: activeTab === 'courses' ? '700' : '500',
+                            cursor: 'pointer',
+                            transition: 'all var(--transition-base)',
+                            borderRadius: 'var(--border-radius) var(--border-radius) 0 0',
+                            borderBottom: activeTab === 'courses' ? '3px solid transparent' : '3px solid transparent',
+                            position: 'relative',
+                            bottom: '-2px'
+                        }}
+                        onMouseEnter={(e) => {
+                            if (activeTab !== 'courses') {
+                                e.currentTarget.style.background = 'var(--bg-tertiary)';
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            if (activeTab !== 'courses') {
+                                e.currentTarget.style.background = 'transparent';
+                            }
+                        }}
+                    >
+                        📚 Cursos
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('conceptos')}
+                        className="btn-tab"
+                        style={{
+                            padding: '0.875rem 1.75rem',
+                            border: 'none',
+                            background: activeTab === 'conceptos' ? 'var(--primary-gradient)' : 'transparent',
+                            color: activeTab === 'conceptos' ? 'white' : 'var(--text-secondary)',
+                            fontWeight: activeTab === 'conceptos' ? '700' : '500',
+                            cursor: 'pointer',
+                            transition: 'all var(--transition-base)',
+                            borderRadius: 'var(--border-radius) var(--border-radius) 0 0',
+                            borderBottom: activeTab === 'conceptos' ? '3px solid transparent' : '3px solid transparent',
+                            position: 'relative',
+                            bottom: '-2px'
+                        }}
+                        onMouseEnter={(e) => {
+                            if (activeTab !== 'conceptos') {
+                                e.currentTarget.style.background = 'var(--bg-tertiary)';
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            if (activeTab !== 'conceptos') {
+                                e.currentTarget.style.background = 'transparent';
+                            }
+                        }}
+                    >
+                        💡 Conceptos
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('recursos')}
+                        className="btn-tab"
+                        style={{
+                            padding: '0.875rem 1.75rem',
+                            border: 'none',
+                            background: activeTab === 'recursos' ? 'var(--primary-gradient)' : 'transparent',
+                            color: activeTab === 'recursos' ? 'white' : 'var(--text-secondary)',
+                            fontWeight: activeTab === 'recursos' ? '700' : '500',
+                            cursor: 'pointer',
+                            transition: 'all var(--transition-base)',
+                            borderRadius: 'var(--border-radius) var(--border-radius) 0 0',
+                            borderBottom: activeTab === 'recursos' ? '3px solid transparent' : '3px solid transparent',
+                            position: 'relative',
+                            bottom: '-2px'
+                        }}
+                        onMouseEnter={(e) => {
+                            if (activeTab !== 'recursos') {
+                                e.currentTarget.style.background = 'var(--bg-tertiary)';
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            if (activeTab !== 'recursos') {
+                                e.currentTarget.style.background = 'transparent';
+                            }
+                        }}
+                    >
+                        📖 Recursos
+                    </button>
+                </div>
             </div>
 
-            {/* Lista de Cursos */}
-            <div className="card mb-lg">
+            {/* Contenido según tab activo */}
+            {activeTab === 'courses' && (
+                <>
+                    {/* Botón para crear curso de prueba */}
+                    <div className="card mb-lg">
+                        <h2 className="text-xl font-semibold mb-4">Acciones Rápidas</h2>
+                        <button
+                            onClick={createTestCourseAndAssignUsers}
+                            disabled={creatingCourse}
+                            className="btn btn-primary"
+                        >
+                            {creatingCourse ? 'Creando...' : 'Crear Curso de Prueba y Asignar Usuarios'}
+                        </button>
+                    </div>
+
+                    {/* Lista de Cursos */}
+                    <div className="card mb-lg">
                 <h2 className="text-xl font-semibold mb-4">Todos los Cursos ({courses.length})</h2>
                 
                 {courses.length === 0 ? (
@@ -185,134 +302,144 @@ const AdminDashboard = ({ user }) => {
                         ))}
                     </div>
                 )}
-            </div>
-
-            {/* Panel de Predicciones */}
-            {selectedCourse && (
-                <div className="card">
-                    <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <h2 className="text-xl font-semibold mb-2">
-                                Predicciones de Riesgo Académico
-                            </h2>
-                            <p className="text-sm text-gray-600">
-                                Curso: {courses.find(c => c.id === selectedCourse)?.titulo || courses.find(c => c.id === selectedCourse)?.title}
-                            </p>
-                        </div>
-                        <button
-                            onClick={() => {
-                                setSelectedCourse(null);
-                                setPredictions([]);
-                            }}
-                            className="btn btn-secondary btn-sm"
-                        >
-                            Cerrar
-                        </button>
                     </div>
 
-                    {loadingPredictions ? (
-                        <div className="loading-container">
-                            <div className="spinner"></div>
-                            <p>Cargando predicciones...</p>
-                        </div>
-                    ) : predictions.length === 0 ? (
-                        <p className="text-center py-8 text-gray-500 italic">
-                            No hay predicciones disponibles para este curso
-                        </p>
-                    ) : (
-                        <div>
-                            {/* Resumen */}
-                            <div className="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                                <p className="text-sm font-semibold text-gray-700 mb-2">
-                                    Resumen:
-                                </p>
-                                <div className="flex gap-4">
-                                    <span>
-                                        <strong>Total estudiantes:</strong> {predictions.length}
-                                    </span>
-                                    <span>
-                                        <strong>En riesgo alto:</strong>{' '}
-                                        {predictions.filter(p => p.risk_level === 'alto').length}
-                                    </span>
-                                    <span>
-                                        <strong>En riesgo bajo:</strong>{' '}
-                                        {predictions.filter(p => p.risk_level === 'bajo').length}
-                                    </span>
+                    {/* Panel de Predicciones */}
+                    {selectedCourse && (
+                        <div className="card">
+                            <div className="flex justify-between items-start mb-4">
+                                <div>
+                                    <h2 className="text-xl font-semibold mb-2">
+                                        Predicciones de Riesgo Académico
+                                    </h2>
+                                    <p className="text-sm text-gray-600">
+                                        Curso: {courses.find(c => c.id === selectedCourse)?.titulo || courses.find(c => c.id === selectedCourse)?.title}
+                                    </p>
                                 </div>
+                                <button
+                                    onClick={() => {
+                                        setSelectedCourse(null);
+                                        setPredictions([]);
+                                    }}
+                                    className="btn btn-secondary btn-sm"
+                                >
+                                    Cerrar
+                                </button>
                             </div>
 
-                            {/* Tabla de Predicciones */}
-                            <div className="overflow-x-auto">
-                                <table className="table">
-                                    <thead>
-                                        <tr>
-                                            <th>Estudiante</th>
-                                            <th>Nivel de Riesgo</th>
-                                            <th>Score de Riesgo</th>
-                                            <th>Confianza</th>
-                                            <th>Features</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {predictions.map((prediction, index) => (
-                                            <tr key={index}>
-                                                <td>
-                                                    <div>
-                                                        <strong>ID: {prediction.student_id}</strong>
-                                                        {prediction.features && (
-                                                            <div className="text-xs text-gray-500 mt-1">
-                                                                Tasa retraso: {(prediction.features.submission_delay_rate * 100).toFixed(1)}%<br/>
-                                                                Tasa no entrega: {(prediction.features.non_submission_rate * 100).toFixed(1)}%<br/>
-                                                                Promedio: {((prediction.features.average_grade * 6) + 1).toFixed(1)}/7.0
+                            {loadingPredictions ? (
+                                <div className="loading-container">
+                                    <div className="spinner"></div>
+                                    <p>Cargando predicciones...</p>
+                                </div>
+                            ) : predictions.length === 0 ? (
+                                <p className="text-center py-8 text-gray-500 italic">
+                                    No hay predicciones disponibles para este curso
+                                </p>
+                            ) : (
+                                <div>
+                                    {/* Resumen */}
+                                    <div className="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                                        <p className="text-sm font-semibold text-gray-700 mb-2">
+                                            Resumen:
+                                        </p>
+                                        <div className="flex gap-4">
+                                            <span>
+                                                <strong>Total estudiantes:</strong> {predictions.length}
+                                            </span>
+                                            <span>
+                                                <strong>En riesgo alto:</strong>{' '}
+                                                {predictions.filter(p => p.risk_level === 'alto').length}
+                                            </span>
+                                            <span>
+                                                <strong>En riesgo bajo:</strong>{' '}
+                                                {predictions.filter(p => p.risk_level === 'bajo').length}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* Tabla de Predicciones */}
+                                    <div className="overflow-x-auto">
+                                        <table className="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Estudiante</th>
+                                                    <th>Nivel de Riesgo</th>
+                                                    <th>Score de Riesgo</th>
+                                                    <th>Confianza</th>
+                                                    <th>Features</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {predictions.map((prediction, index) => (
+                                                    <tr key={index}>
+                                                        <td>
+                                                            <div>
+                                                                <strong>ID: {prediction.student_id}</strong>
+                                                                {prediction.features && (
+                                                                    <div className="text-xs text-gray-500 mt-1">
+                                                                        Tasa retraso: {(prediction.features.submission_delay_rate * 100).toFixed(1)}%<br/>
+                                                                        Tasa no entrega: {(prediction.features.non_submission_rate * 100).toFixed(1)}%<br/>
+                                                                        Promedio: {((prediction.features.average_grade * 6) + 1).toFixed(1)}/7.0
+                                                                    </div>
+                                                                )}
                                                             </div>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <span className={`badge ${getRiskBadgeClass(prediction.risk_level)}`}>
-                                                        {getRiskText(prediction.risk_level)}
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <div className="flex items-center">
-                                                        <div className="w-24 bg-gray-200 rounded-full h-2 mr-2">
-                                                            <div
-                                                                className={`h-2 rounded-full ${
-                                                                    prediction.risk_level === 'alto' 
-                                                                        ? 'bg-red-500' 
-                                                                        : 'bg-green-500'
-                                                                }`}
-                                                                style={{ width: `${prediction.risk_score * 100}%` }}
-                                                            ></div>
-                                                        </div>
-                                                        <span className="text-sm">
-                                                            {(prediction.risk_score * 100).toFixed(1)}%
-                                                        </span>
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <span className="text-sm">
-                                                        {(prediction.confidence * 100).toFixed(1)}%
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    {prediction.features && (
-                                                        <div className="text-xs">
-                                                            <div>Retraso: {(prediction.features.submission_delay_rate * 100).toFixed(0)}%</div>
-                                                            <div>No entrega: {(prediction.features.non_submission_rate * 100).toFixed(0)}%</div>
-                                                            <div>Promedio: {((prediction.features.average_grade * 6) + 1).toFixed(1)}</div>
-                                                            <div>Variabilidad: {(prediction.features.grade_variability * 100).toFixed(0)}%</div>
-                                                        </div>
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <span className={`badge ${getRiskBadgeClass(prediction.risk_level)}`}>
+                                                                {getRiskText(prediction.risk_level)}
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <div className="flex items-center">
+                                                                <div className="w-24 bg-gray-200 rounded-full h-2 mr-2">
+                                                                    <div
+                                                                        className={`h-2 rounded-full ${
+                                                                            prediction.risk_level === 'alto' 
+                                                                                ? 'bg-red-500' 
+                                                                                : 'bg-green-500'
+                                                                        }`}
+                                                                        style={{ width: `${prediction.risk_score * 100}%` }}
+                                                                    ></div>
+                                                                </div>
+                                                                <span className="text-sm">
+                                                                    {(prediction.risk_score * 100).toFixed(1)}%
+                                                                </span>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <span className="text-sm">
+                                                                {(prediction.confidence * 100).toFixed(1)}%
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            {prediction.features && (
+                                                                <div className="text-xs">
+                                                                    <div>Retraso: {(prediction.features.submission_delay_rate * 100).toFixed(0)}%</div>
+                                                                    <div>No entrega: {(prediction.features.non_submission_rate * 100).toFixed(0)}%</div>
+                                                                    <div>Promedio: {((prediction.features.average_grade * 6) + 1).toFixed(1)}</div>
+                                                                    <div>Variabilidad: {(prediction.features.grade_variability * 100).toFixed(0)}%</div>
+                                                                </div>
+                                                            )}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     )}
-                </div>
+                </>
+            )}
+
+            {activeTab === 'conceptos' && (
+                <ConceptosManager />
+            )}
+
+            {activeTab === 'recursos' && (
+                <RecursosManager />
             )}
         </div>
     );

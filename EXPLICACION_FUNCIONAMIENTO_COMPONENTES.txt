@@ -1,0 +1,1449 @@
+================================================================================
+        EXPLICACIÓN TÉCNICA: FUNCIONAMIENTO DE COMPONENTES DEL SISTEMA
+                    Plataforma Académica Inteligente (PAI)
+================================================================================
+
+FECHA: Diciembre 2024
+VERSIÓN: 1.0.0
+AUTOR: PAI Platform Development Team
+
+================================================================================
+                            ÍNDICE
+================================================================================
+
+1. FRONTEND (React + Vite)
+   1.1. Arquitectura y Estructura
+   1.2. Gestión de Estado
+   1.3. Comunicación con Backend
+   1.4. Componentes Principales
+   1.5. Flujos de Usuario
+
+2. BACKEND (FastAPI)
+   2.1. Arquitectura y Estructura
+   2.2. Modelos de Base de Datos
+   2.3. API REST y Endpoints
+   2.4. Autenticación y Autorización
+   2.5. Flujos de Datos
+
+3. SISTEMA DE RECOMENDACIÓN
+   3.1. Arquitectura del Sistema
+   3.2. Algoritmo de Recomendación (Nivel 1)
+   3.3. Flujo Completo Paso a Paso
+   3.4. Priorización de Recursos
+   3.5. Ejemplo Práctico
+
+4. MODELO DE MACHINE LEARNING
+   4.1. Arquitectura del ML Service
+   4.2. Feature Engineering
+   4.3. Modelo de Predicción
+   4.4. Proceso de Entrenamiento
+   4.5. Proceso de Predicción
+   4.6. Métricas y Evaluación
+
+================================================================================
+                    1. FRONTEND (React + Vite)
+================================================================================
+
+1.1 Arquitectura y Estructura
+-------------------------------------------------------------------------------
+
+El frontend está construido con React 18+ y Vite como herramienta de build,
+proporcionando un desarrollo rápido con Hot Module Replacement (HMR) y builds
+optimizados para producción.
+
+ESTRUCTURA DE DIRECTORIOS:
+
+frontend/
+├── src/
+│   ├── components/              # Componentes React reutilizables
+│   │   ├── Dashboard.jsx       # Layout principal con navbar
+│   │   ├── AdminDashboard.jsx  # Dashboard para administradores
+│   │   ├── TeacherDashboard.jsx # Dashboard para docentes
+│   │   ├── StudentDashboard.jsx # Dashboard para estudiantes
+│   │   ├── ConceptosManager.jsx # Gestión de conceptos
+│   │   ├── RecursosManager.jsx  # Gestión de recursos
+│   │   └── RecomendacionesStudent.jsx # Recomendaciones
+│   │
+│   ├── pages/                  # Páginas completas
+│   │   ├── LoginPage.jsx       # Página de login
+│   │   └── RegisterPage.jsx    # Página de registro
+│   │
+│   ├── services/               # Servicios de API
+│   │   └── api.js              # Cliente Axios configurado
+│   │
+│   ├── store/                  # Estado global (Zustand)
+│   │   └── authStore.js        # Store de autenticación
+│   │
+│   ├── App.jsx                 # Componente raíz con routing
+│   ├── main.jsx                # Entry point
+│   └── index.css               # Estilos globales
+
+CARACTERÍSTICAS PRINCIPALES:
+- Componentes funcionales con Hooks de React
+- Routing con React Router DOM
+- Estado global con Zustand (ligero y eficiente)
+- Peticiones HTTP con Axios
+- Estilos con CSS puro y variables CSS
+
+1.2 Gestión de Estado
+-------------------------------------------------------------------------------
+
+El estado se gestiona en dos niveles:
+
+A) ESTADO LOCAL (useState):
+   - Estado de componentes individuales
+   - Datos temporales de formularios
+   - UI state (tabs activos, modales abiertos)
+
+B) ESTADO GLOBAL (Zustand):
+   - Autenticación del usuario
+   - Token JWT
+   - Información del usuario autenticado
+
+EJEMPLO DE STORE DE AUTENTICACIÓN:
+
+```javascript
+import create from 'zustand';
+import { persist } from 'zustand/middleware';
+
+const useAuthStore = create(
+  persist(
+    (set) => ({
+      token: null,
+      user: null,
+      
+      setToken: (token) => {
+        localStorage.setItem('token', token);
+        set({ token });
+      },
+      
+      setUser: (user) => set({ user }),
+      
+      logout: () => {
+        localStorage.removeItem('token');
+        set({ token: null, user: null });
+      }
+    }),
+    { name: 'auth-storage' }
+  )
+);
+
+export default useAuthStore;
+```
+
+CÓMO SE USA:
+```javascript
+// En cualquier componente
+import useAuthStore from '../store/authStore';
+
+function MyComponent() {
+  const { token, user, logout } = useAuthStore();
+  
+  if (!token) {
+    return <Navigate to="/login" />;
+  }
+  
+  return <div>Bienvenido, {user.nombre_completo}</div>;
+}
+```
+
+1.3 Comunicación con Backend
+-------------------------------------------------------------------------------
+
+El frontend se comunica con el backend mediante peticiones HTTP REST usando
+Axios. El cliente está configurado con interceptores para manejar autenticación
+y errores automáticamente.
+
+CONFIGURACIÓN DEL CLIENTE API:
+
+```javascript
+import axios from 'axios';
+import useAuthStore from '../store/authStore';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 
+  'http://localhost:8000';
+
+const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Interceptor: Agregar token a cada petición
+apiClient.interceptors.request.use((config) => {
+  const token = useAuthStore.getState().token;
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Interceptor: Manejar errores 401 (no autorizado)
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401) {
+      useAuthStore.getState().logout();
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default apiClient;
+```
+
+EJEMPLO DE USO EN COMPONENTE:
+
+```javascript
+import apiClient from '../services/api';
+
+function CourseList() {
+  const [courses, setCourses] = useState([]);
+  
+  useEffect(() => {
+    // GET request
+    apiClient.get('/api/v1/courses')
+      .then(response => setCourses(response.data))
+      .catch(error => console.error('Error:', error));
+  }, []);
+  
+  const createCourse = async (courseData) => {
+    // POST request
+    try {
+      const response = await apiClient.post('/api/v1/courses', courseData);
+      setCourses([...courses, response.data]);
+    } catch (error) {
+      console.error('Error al crear curso:', error);
+    }
+  };
+  
+  return (
+    <div>
+      {courses.map(course => (
+        <div key={course.id}>{course.titulo}</div>
+      ))}
+    </div>
+  );
+}
+```
+
+FLUJO DE AUTENTICACIÓN:
+
+1. Usuario ingresa email y contraseña en LoginPage
+2. Frontend envía POST /login con credenciales
+3. Backend valida y retorna token JWT
+4. Frontend guarda token en Zustand store y localStorage
+5. Token se incluye automáticamente en todas las peticiones siguientes
+6. Si token expira (401), frontend redirige a login
+
+1.4 Componentes Principales
+-------------------------------------------------------------------------------
+
+DASHBOARD.JSX (Layout Principal):
+- Renderiza navbar con información del usuario
+- Renderiza componente específico según rol:
+  * AdminDashboard para administradores
+  * TeacherDashboard para docentes
+  * StudentDashboard para estudiantes
+
+ADMINDASHBOARD.JSX:
+- Tabs de navegación: Cursos | Conceptos | Recursos
+- Vista de todos los cursos de la plataforma
+- Panel de predicciones de riesgo por curso
+- Gestión completa de conceptos y recursos
+
+TEACHERDASHBOARD.JSX:
+- Tabs: Cursos | Conceptos | Recursos
+- Vista de cursos del profesor
+- Creación de cursos
+- Conceptos y recursos filtrados por categorías de sus cursos
+
+STUDENTDASHBOARD.JSX:
+- Lista de cursos inscritos
+- Cursos disponibles para inscribirse
+- Sección de recomendaciones en la parte superior
+- Acceso rápido a tareas pendientes
+
+RECOMENDACIONESSTUDENT.JSX:
+- Lista todas las recomendaciones del estudiante
+- Filtros: "Todas" / "No vistas"
+- Información del recurso y tarea relacionada
+- Botones para abrir recursos y marcar como vista
+- Opción de descartar recomendaciones individuales
+
+FLUJO DE RENDERIZADO:
+
+App.jsx
+  └── Router
+       ├── /login → LoginPage
+       ├── /register → RegisterPage
+       └── /dashboard → PrivateRoute
+                          └── Dashboard
+                               ├── Navbar
+                               └── [Según rol]
+                                    ├── AdminDashboard
+                                    ├── TeacherDashboard
+                                    └── StudentDashboard
+
+1.5 Flujos de Usuario Principales
+-------------------------------------------------------------------------------
+
+FLUJO 1: ESTUDIANTE VE RECOMENDACIONES
+
+1. Estudiante inicia sesión → Dashboard se carga
+2. StudentDashboard renderiza RecomendacionesStudent
+3. RecomendacionesStudent hace GET /api/v1/recomendaciones/me
+4. Backend retorna lista de recomendaciones
+5. Frontend muestra tarjetas con información:
+   - Nombre del recurso
+   - Tarea relacionada
+   - Tipo de recurso (video, PDF, etc.)
+   - Botón "Ver Recurso" / "Marcar como vista"
+6. Al hacer clic en "Ver Recurso", abre URL en nueva pestaña
+7. Al hacer clic en "Marcar como vista", hace PATCH /api/v1/recomendaciones/{id}/view
+
+FLUJO 2: DOCENTE CALIFICA Y SE GENERAN RECOMENDACIONES
+
+1. Docente accede a lista de entregas de una tarea
+2. Descarga archivo del estudiante
+3. Completa formulario de calificación:
+   - Nota (1.0-7.0)
+   - Comentario (opcional)
+4. Envía PUT /api/v1/submissions/{id} con {nota: 3.5, comentario: "..."}
+5. Backend procesa calificación:
+   - Actualiza submission en BD
+   - Si nota < 4.0, dispara sistema de recomendación
+   - Sistema genera recomendaciones automáticamente
+6. Backend retorna respuesta de éxito
+7. Frontend muestra mensaje de éxito
+8. El estudiante verá las recomendaciones en su siguiente login
+
+================================================================================
+                    2. BACKEND (FastAPI)
+================================================================================
+
+2.1 Arquitectura y Estructura
+-------------------------------------------------------------------------------
+
+El backend está construido con FastAPI, un framework moderno de Python para
+APIs REST de alto rendimiento. Sigue una arquitectura por capas que separa
+responsabilidades claramente.
+
+ESTRUCTURA DE DIRECTORIOS:
+
+backend/
+├── app/
+│   ├── main.py                 # Aplicación FastAPI principal
+│   │
+│   ├── api/                    # Capa de API (Endpoints)
+│   │   ├── endpoints/         # Módulos de endpoints por recurso
+│   │   │   ├── login.py      # POST /login
+│   │   │   ├── users.py      # CRUD usuarios
+│   │   │   ├── courses.py    # CRUD cursos
+│   │   │   ├── tasks.py      # CRUD tareas
+│   │   │   ├── submissions.py # CRUD entregas/calificaciones
+│   │   │   ├── recomendaciones.py # GET recomendaciones
+│   │   │   └── ...
+│   │   └── deps.py           # Dependencias (get_db, get_current_user)
+│   │
+│   ├── crud/                  # Capa de acceso a datos
+│   │   ├── crud_user.py      # Operaciones CRUD de usuarios
+│   │   ├── crud_course.py    # Operaciones CRUD de cursos
+│   │   └── ...
+│   │
+│   ├── models/                # Modelos SQLAlchemy (ORM)
+│   │   ├── user.py           # Modelo User
+│   │   ├── course.py         # Modelo Course
+│   │   └── ...
+│   │
+│   ├── schemas/               # Schemas Pydantic (validación)
+│   │   ├── user.py           # UserCreate, User, UserUpdate
+│   │   ├── course.py         # CourseCreate, Course, CourseUpdate
+│   │   └── ...
+│   │
+│   ├── services/              # Lógica de negocio
+│   │   └── recommendation_service.py # Motor de recomendación
+│   │
+│   ├── core/                  # Configuración central
+│   │   ├── config.py         # Settings (variables de entorno)
+│   │   └── security.py       # Funciones de seguridad (JWT, hash)
+│   │
+│   └── db/                    # Base de datos
+│       ├── base.py           # Base class para modelos
+│       └── session.py        # Session factory (SQLAlchemy)
+
+FLUJO DE DATOS (Request → Response):
+
+Frontend Request
+    ↓
+main.py (FastAPI App)
+    ↓
+Router (api/endpoints/*.py)
+    ↓
+Dependency Injection (deps.py)
+    ├── get_db() → Session de BD
+    └── get_current_user() → Usuario autenticado
+    ↓
+Endpoint Handler (función async)
+    ↓
+CRUD Operations (crud/*.py)
+    ↓
+SQLAlchemy Models (models/*.py)
+    ↓
+PostgreSQL Database
+    ↓
+Response con Schema Pydantic
+    ↓
+Frontend recibe JSON
+
+2.2 Modelos de Base de Datos
+-------------------------------------------------------------------------------
+
+Los modelos SQLAlchemy representan las tablas de la base de datos. Cada modelo
+define la estructura de una tabla y sus relaciones.
+
+EJEMPLO: MODELO USER
+
+```python
+from sqlalchemy import Column, Integer, String, Enum
+from app.db.base import Base
+import enum
+
+class UserRole(str, enum.Enum):
+    ESTUDIANTE = "estudiante"
+    DOCENTE = "docente"
+    ADMINISTRADOR = "administrador"
+
+class User(Base):
+    __tablename__ = "users"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    correo = Column(String, unique=True, index=True, nullable=False)
+    password_hash = Column(String, nullable=False)
+    nombre_completo = Column(String, nullable=False)
+    rol = Column(Enum(UserRole), nullable=False)
+    activo = Column(Boolean, default=True)
+    
+    # Relaciones (SQLAlchemy relationships)
+    courses = relationship("Course", back_populates="owner")
+    enrollments = relationship("Enrollment", back_populates="student")
+    submissions = relationship("Submission", back_populates="student")
+```
+
+EJEMPLO: MODELO RECOMENDACIÓN
+
+```python
+class RecomendacionEstudiante(Base):
+    __tablename__ = "recomendaciones_estudiantes"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    estudiante_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    tarea_id = Column(Integer, ForeignKey("tasks.id"), nullable=False)
+    recurso_id = Column(Integer, ForeignKey("recursos.id"), nullable=False)
+    fecha_recomendacion = Column(DateTime(timezone=True), default=datetime.utcnow)
+    vista = Column(Boolean, default=False)
+    fecha_vista = Column(DateTime(timezone=True), nullable=True)
+    
+    # Constraint: No duplicar recomendaciones
+    __table_args__ = (
+        UniqueConstraint('estudiante_id', 'tarea_id', 'recurso_id'),
+    )
+    
+    # Relaciones
+    estudiante = relationship("User", back_populates="recomendaciones")
+    tarea = relationship("Task")
+    recurso = relationship("Recurso")
+```
+
+2.3 API REST y Endpoints
+-------------------------------------------------------------------------------
+
+Los endpoints REST siguen convenciones estándar y utilizan métodos HTTP
+apropiados. Cada endpoint valida entrada con Pydantic schemas y retorna datos
+validados.
+
+EJEMPLO: ENDPOINT DE RECOMENDACIONES
+
+```python
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+from app.api import deps
+from app.models.user import User as UserModel, UserRole
+from app.crud import crud_recomendacion_estudiante
+
+router = APIRouter()
+
+@router.get("/me", response_model=List[RecomendacionEstudianteWithRecurso])
+async def read_my_recomendaciones(
+    solo_no_vistas: bool = False,
+    db: Session = Depends(deps.get_db),
+    current_user: UserModel = Depends(deps.get_current_user)
+):
+    """
+    Obtiene todas las recomendaciones del estudiante autenticado.
+    Solo estudiantes pueden acceder.
+    """
+    # Validar rol
+    if current_user.rol != UserRole.ESTUDIANTE:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo estudiantes pueden ver sus recomendaciones"
+        )
+    
+    # Obtener recomendaciones
+    recomendaciones = crud_recomendacion_estudiante.get_recomendaciones_by_estudiante(
+        db, 
+        estudiante_id=current_user.id, 
+        solo_no_vistas=solo_no_vistas
+    )
+    
+    return recomendaciones
+```
+
+EJEMPLO: ENDPOINT DE CALIFICACIÓN (DISPARA RECOMENDACIONES)
+
+```python
+@router.put("/{submission_id}", response_model=Submission)
+async def update_submission(
+    submission_id: int,
+    submission_in: SubmissionUpdate,
+    db: Session = Depends(deps.get_db),
+    current_user: UserModel = Depends(deps.get_current_user)
+):
+    """
+    Actualiza una entrega (calificación).
+    Si la nota es < 4.0, dispara sistema de recomendación.
+    """
+    # Obtener submission
+    submission = crud_submission.get_submission(db, submission_id=submission_id)
+    if not submission:
+        raise HTTPException(404, "Entrega no encontrada")
+    
+    # Validar permisos (solo docente del curso puede calificar)
+    task = crud_task.get_task(db, task_id=submission.tarea_id)
+    if task.curso.propietario_id != current_user.id:
+        raise HTTPException(403, "No tienes permiso para calificar")
+    
+    # Actualizar calificación
+    updated_submission = crud_submission.update_submission(
+        db, 
+        db_obj=submission, 
+        obj_in=submission_in
+    )
+    
+    # DISPARAR RECOMENDACIONES SI NOTA ES BAJA
+    if submission_in.nota and submission_in.nota < 4.0:
+        from app.services.recommendation_service import RecommendationService
+        
+        recommendation_service = RecommendationService(db)
+        recommendation_service.generate_recommendations_for_low_grade(
+            estudiante_id=submission.estudiante_id,
+            tarea_id=submission.tarea_id,
+            nota=submission_in.nota
+        )
+    
+    return updated_submission
+```
+
+2.4 Autenticación y Autorización
+-------------------------------------------------------------------------------
+
+El sistema utiliza JWT (JSON Web Tokens) para autenticación stateless. Cada
+petición incluye el token en el header Authorization.
+
+FLUJO DE AUTENTICACIÓN:
+
+1. Usuario hace login: POST /login
+   ```json
+   {
+     "email": "usuario@example.com",
+     "password": "contraseña123"
+   }
+   ```
+
+2. Backend valida credenciales:
+   ```python
+   def authenticate_user(db: Session, email: str, password: str):
+       user = crud_user.get_user_by_email(db, email=email)
+       if not user:
+           return False
+       if not verify_password(password, user.password_hash):
+           return False
+       return user
+   ```
+
+3. Backend genera token JWT:
+   ```python
+   def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
+       to_encode = data.copy()
+       expire = datetime.utcnow() + (expires_delta or timedelta(minutes=30))
+       to_encode.update({"exp": expire})
+       encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+       return encoded_jwt
+   ```
+
+4. Backend retorna token:
+   ```json
+   {
+     "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+     "token_type": "bearer"
+   }
+   ```
+
+5. Frontend incluye token en peticiones:
+   ```
+   Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+   ```
+
+6. Backend valida token en cada petición:
+   ```python
+   def get_current_user(
+       token: str = Depends(oauth2_scheme),
+       db: Session = Depends(get_db)
+   ) -> User:
+       payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+       email = payload.get("sub")
+       user = crud_user.get_user_by_email(db, email=email)
+       if not user:
+           raise HTTPException(401, "Usuario no encontrado")
+       return user
+   ```
+
+2.5 Flujos de Datos Completos
+-------------------------------------------------------------------------------
+
+FLUJO 1: CREAR CURSO
+
+Frontend → POST /api/v1/courses
+  {
+    "titulo": "Matemáticas PAES",
+    "descripcion": "Preparación para la prueba"
+  }
+  ↓
+Backend endpoint (courses.py)
+  ↓
+Validación con schema Pydantic (CourseCreate)
+  ↓
+CRUD: crud_course.create_course()
+  ↓
+SQLAlchemy: Crear objeto Course
+  ↓
+Database: INSERT INTO courses ...
+  ↓
+Retornar Course schema
+  ↓
+Frontend recibe curso creado
+
+FLUJO 2: ESTUDIANTE SE INSCRIBE EN CURSO
+
+Frontend → POST /api/v1/enrollments
+  {
+    "curso_id": 5
+  }
+  ↓
+Backend valida que el curso existe
+  ↓
+Backend verifica que no está ya inscrito
+  ↓
+CRUD: crud_enrollment.create_enrollment()
+  ↓
+Database: INSERT INTO enrollments ...
+  ↓
+Retornar Enrollment creado
+  ↓
+Frontend muestra confirmación
+
+================================================================================
+                3. SISTEMA DE RECOMENDACIÓN
+================================================================================
+
+3.1 Arquitectura del Sistema
+-------------------------------------------------------------------------------
+
+El sistema de recomendación es un motor basado en reglas (Nivel 1) que se
+activa automáticamente cuando un estudiante obtiene una calificación baja.
+Está implementado como un servicio dentro del backend.
+
+COMPONENTES PRINCIPALES:
+
+1. TRIGGER: Se activa en el endpoint de calificación
+2. RECOMMENDATION SERVICE: Lógica de negocio del motor
+3. DATABASE: Almacena conceptos, recursos y recomendaciones
+4. FRONTEND: Muestra recomendaciones al estudiante
+
+FLUJO GENERAL:
+
+Calificación con nota < 4.0
+    ↓
+RecommendationService.generate_recommendations_for_low_grade()
+    ↓
+Extraer conceptos de la tarea
+    ↓
+Buscar recursos que cubran esos conceptos
+    ↓
+Filtrar recursos ya recomendados
+    ↓
+Priorizar recursos (relevancia, nivel, duración)
+    ↓
+Seleccionar máximo 3 recursos
+    ↓
+Crear registros de recomendaciones en BD
+    ↓
+Estudiante ve recomendaciones en dashboard
+
+3.2 Algoritmo de Recomendación (Nivel 1 - Basado en Reglas)
+-------------------------------------------------------------------------------
+
+El algoritmo sigue estos pasos secuenciales:
+
+PASO 1: VALIDACIÓN DE UMBRAL
+────────────────────────────
+Si la nota >= 4.0, NO se generan recomendaciones.
+Solo se procede si nota < 4.0 (umbral configurable).
+
+```python
+def generate_recommendations_for_low_grade(
+    self, estudiante_id: int, tarea_id: int, nota: float
+):
+    UMBRAL = 4.0
+    
+    if nota >= UMBRAL:
+        return []  # No generar recomendaciones
+```
+
+PASO 2: EXTRACCIÓN DE CONCEPTOS
+────────────────────────────────
+Se obtienen los conceptos pedagógicos asociados a la tarea fallida.
+
+```python
+def _get_conceptos_from_tarea(self, tarea_id: int) -> List[int]:
+    # Consulta SQL:
+    # SELECT concepto_id FROM tarea_conceptos WHERE tarea_id = ?
+    
+    tarea = self.db.query(Task).filter(Task.id == tarea_id).first()
+    conceptos = [tc.concepto_id for tc in tarea.conceptos]
+    
+    if not conceptos:
+        # Si la tarea no tiene conceptos, no podemos recomendar
+        return []
+    
+    return conceptos
+```
+
+PASO 3: BÚSQUEDA DE RECURSOS CANDIDATOS
+────────────────────────────────────────
+Se buscan recursos activos que cubran al menos uno de los conceptos identificados.
+
+```python
+def _find_recursos_by_conceptos(self, conceptos_ids: List[int]) -> List[Recurso]:
+    # Consulta SQL:
+    # SELECT DISTINCT r.*
+    # FROM recursos r
+    # INNER JOIN recurso_conceptos rc ON r.id = rc.recurso_id
+    # WHERE rc.concepto_id IN (?) AND r.activo = TRUE
+    
+    recursos = self.db.query(Recurso).join(
+        RecursoConcepto
+    ).filter(
+        RecursoConcepto.concepto_id.in_(conceptos_ids),
+        Recurso.activo == True
+    ).distinct().all()
+    
+    return recursos
+```
+
+PASO 4: FILTRADO DE DUPLICADOS
+───────────────────────────────
+Se eliminan recursos que ya fueron recomendados para esta tarea específica.
+
+```python
+def _filter_existing_recommendations(
+    self, estudiante_id: int, tarea_id: int, recursos: List[Recurso]
+) -> List[Recurso]:
+    # Consultar recomendaciones existentes
+    recomendaciones_existentes = self.db.query(
+        RecomendacionEstudiante
+    ).filter(
+        RecomendacionEstudiante.estudiante_id == estudiante_id,
+        RecomendacionEstudiante.tarea_id == tarea_id
+    ).all()
+    
+    # Obtener IDs de recursos ya recomendados
+    recursos_ids_recomendados = {
+        rec.recurso_id for rec in recomendaciones_existentes
+    }
+    
+    # Filtrar recursos no recomendados aún
+    recursos_filtrados = [
+        r for r in recursos 
+        if r.id not in recursos_ids_recomendados
+    ]
+    
+    return recursos_filtrados
+```
+
+PASO 5: PRIORIZACIÓN DE RECURSOS
+─────────────────────────────────
+Se ordenan los recursos según criterios de relevancia.
+
+```python
+def _priorize_recursos(
+    self, recursos: List[Recurso], conceptos_tarea: List[int]
+) -> List[Recurso]:
+    """
+    Prioriza recursos según:
+    1. Número de conceptos coincidentes (mayor es mejor)
+    2. Nivel de dificultad (básico > intermedio > avanzado)
+    3. Duración (más cortos primero)
+    """
+    
+    def calcular_score(recurso: Recurso) -> tuple:
+        # 1. Contar conceptos coincidentes
+        conceptos_recurso = {rc.concepto_id for rc in recurso.conceptos}
+        conceptos_coincidentes = len(
+            conceptos_recurso.intersection(set(conceptos_tarea))
+        )
+        
+        # 2. Score de nivel de dificultad
+        nivel_scores = {
+            "básico": 3,
+            "intermedio": 2,
+            "avanzado": 1
+        }
+        nivel_score = nivel_scores.get(recurso.nivel_dificultad, 1)
+        
+        # 3. Score de duración (invertido: menor duración = mayor score)
+        duracion_score = 1000 - (recurso.duracion_minutos or 0)
+        
+        # Retornar tupla para ordenamiento (mayor es mejor)
+        return (-conceptos_coincidentes, -nivel_score, -duracion_score)
+    
+    # Ordenar por score (tupla ordenada descendente)
+    recursos_ordenados = sorted(recursos, key=calcular_score)
+    
+    return recursos_ordenados
+```
+
+PASO 6: LIMITACIÓN DE RESULTADOS
+─────────────────────────────────
+Se seleccionan máximo 3 recursos para evitar sobrecarga cognitiva.
+
+```python
+MAX_RECOMENDACIONES = 3
+recursos_seleccionados = recursos_priorizados[:MAX_RECOMENDACIONES]
+```
+
+PASO 7: PERSISTENCIA DE RECOMENDACIONES
+────────────────────────────────────────
+Se crean registros en la base de datos para cada recomendación.
+
+```python
+def _crear_recomendaciones(
+    self, estudiante_id: int, tarea_id: int, recursos: List[Recurso]
+) -> List[RecomendacionEstudiante]:
+    
+    recomendaciones_creadas = []
+    
+    for recurso in recursos:
+        recomendacion = RecomendacionEstudiante(
+            estudiante_id=estudiante_id,
+            tarea_id=tarea_id,
+            recurso_id=recurso.id,
+            fecha_recomendacion=datetime.now(timezone.utc),
+            vista=False
+        )
+        self.db.add(recomendacion)
+        recomendaciones_creadas.append(recomendacion)
+    
+    self.db.commit()
+    return recomendaciones_creadas
+```
+
+3.3 Flujo Completo Paso a Paso
+-------------------------------------------------------------------------------
+
+EJEMPLO CONCRETO:
+
+1. DOCENTE CALIFICA ENTREGA:
+   - Estudiante: Juan (ID: 5)
+   - Tarea: "Factorización de Binomios" (ID: 12)
+   - Nota: 3.5 (< 4.0) ✓
+
+2. SISTEMA DETECTA NOTA BAJA:
+   - Endpoint: PUT /submissions/45
+   - Backend actualiza calificación
+   - Detecta: nota (3.5) < umbral (4.0)
+   - Dispara: RecommendationService
+
+3. EXTRACCIÓN DE CONCEPTOS:
+   - Query: SELECT concepto_id FROM tarea_conceptos WHERE tarea_id = 12
+   - Resultado: [7, 8, 9]
+     * Concepto 7: "Factorización de binomios"
+     * Concepto 8: "Productos notables"
+     * Concepto 9: "Expresiones algebraicas"
+
+4. BÚSQUEDA DE RECURSOS:
+   - Query: Buscar recursos que cubran conceptos 7, 8 o 9
+   - Resultado: 8 recursos encontrados
+     * Recurso A: Video "Factorización básica" (conceptos: 7, 8)
+     * Recurso B: PDF "Guía de productos notables" (conceptos: 8)
+     * Recurso C: Ejercicio "Factorización interactiva" (conceptos: 7, 9)
+     * Recurso D: Artículo "Álgebra básica" (conceptos: 7, 8, 9) ✓
+     * Recurso E: Video "Factorización avanzada" (conceptos: 7)
+     * ... (3 más)
+
+5. FILTRADO DE DUPLICADOS:
+   - Verificar recomendaciones existentes para Juan + Tarea 12
+   - Resultado: Ninguna recomendación previa
+   - Todos los 8 recursos pasan el filtro
+
+6. PRIORIZACIÓN:
+   - Recurso D: 3 conceptos coincidentes, nivel básico, 20 min → Score: (-3, -3, -20)
+   - Recurso A: 2 conceptos coincidentes, nivel básico, 15 min → Score: (-2, -3, -15)
+   - Recurso C: 2 conceptos coincidentes, nivel básico, 30 min → Score: (-2, -3, -30)
+   - Recurso B: 1 concepto coincidente, nivel intermedio, 10 min → Score: (-1, -2, -10)
+   - ... (ordenados por score)
+
+7. SELECCIÓN TOP 3:
+   - Recurso D: "Álgebra básica" (mejor cobertura)
+   - Recurso A: "Factorización básica" (video corto)
+   - Recurso C: "Factorización interactiva" (ejercicio práctico)
+
+8. CREACIÓN DE RECOMENDACIONES:
+   - INSERT INTO recomendaciones_estudiantes (estudiante_id=5, tarea_id=12, recurso_id=D)
+   - INSERT INTO recomendaciones_estudiantes (estudiante_id=5, tarea_id=12, recurso_id=A)
+   - INSERT INTO recomendaciones_estudiantes (estudiante_id=5, tarea_id=12, recurso_id=C)
+
+9. ESTUDIANTE VE RECOMENDACIONES:
+   - Juan accede a su dashboard
+   - Frontend hace GET /api/v1/recomendaciones/me
+   - Ve 3 recomendaciones nuevas
+   - Puede abrir cada recurso o marcar como vista
+
+3.4 Priorización de Recursos
+-------------------------------------------------------------------------------
+
+Los recursos se priorizan según tres criterios en orden de importancia:
+
+CRITERIO 1: NÚMERO DE CONCEPTOS COINCIDENTES
+─────────────────────────────────────────────
+Un recurso que cubre más conceptos de la tarea es más relevante.
+
+Ejemplo:
+- Tarea tiene conceptos: [A, B, C]
+- Recurso X cubre: [A, B] → 2 coincidencias
+- Recurso Y cubre: [A, B, C] → 3 coincidencias ✓ (mejor)
+
+CRITERIO 2: NIVEL DE DIFICULTAD
+────────────────────────────────
+Para estudiantes con notas bajas, se priorizan recursos más básicos.
+
+Orden de prioridad:
+1. Básico (score: 3)
+2. Intermedio (score: 2)
+3. Avanzado (score: 1)
+
+Justificación: Un estudiante que obtuvo 3.5 necesita empezar desde lo básico.
+
+CRITERIO 3: DURACIÓN
+─────────────────────
+Recursos más cortos son más accesibles y menos intimidantes.
+
+Ejemplo:
+- Recurso de 10 minutos > Recurso de 60 minutos
+- Un video de 5 minutos es más fácil de completar que uno de 30 minutos
+
+ORDENAMIENTO FINAL:
+───────────────────
+Se ordena por tupla (conceptos, nivel, duración) en orden descendente.
+Python ordena tuplas comparando primero el primer elemento, luego el segundo, etc.
+
+3.5 Ejemplo Práctico Completo
+-------------------------------------------------------------------------------
+
+ESCENARIO:
+- Estudiante: María
+- Tarea: "Comprensión de Textos Narrativos"
+- Conceptos de la tarea: ["Narrativa", "Personajes", "Trama"]
+- Nota obtenida: 3.2
+
+PROCESO:
+
+1. Sistema detecta 3.2 < 4.0 → Activa recomendaciones
+
+2. Busca recursos con conceptos "Narrativa", "Personajes" o "Trama":
+   - Video "Análisis de personajes" (Personajes) - 15 min, básico
+   - PDF "Guía de narrativa completa" (Narrativa, Personajes, Trama) - 30 min, intermedio
+   - Ejercicio "Identificar trama" (Trama) - 10 min, básico
+   - Video "Narrativa para principiantes" (Narrativa, Personajes) - 20 min, básico
+
+3. Priorización:
+   - PDF "Guía completa": 3 conceptos, intermedio, 30 min → Score: (-3, -2, -30)
+   - Video "Narrativa para principiantes": 2 conceptos, básico, 20 min → Score: (-2, -3, -20)
+   - Video "Análisis de personajes": 1 concepto, básico, 15 min → Score: (-1, -3, -15)
+   - Ejercicio "Identificar trama": 1 concepto, básico, 10 min → Score: (-1, -3, -10)
+
+4. Orden final (después de ordenar):
+   1. PDF "Guía completa" (mejor cobertura, aunque más largo)
+   2. Video "Narrativa para principiantes" (2 conceptos, básico)
+   3. Video "Análisis de personajes" (1 concepto, pero básico y corto)
+
+5. María ve las 3 recomendaciones en su dashboard y elige revisar el video más corto primero.
+
+================================================================================
+            4. MODELO DE MACHINE LEARNING
+================================================================================
+
+4.1 Arquitectura del ML Service
+-------------------------------------------------------------------------------
+
+El servicio de Machine Learning es un microservicio independiente construido
+con FastAPI que se comunica con el backend principal mediante HTTP/REST.
+
+ARQUITECTURA:
+
+┌──────────────┐         HTTP/REST         ┌──────────────┐
+│              │──────────────────────────▶│              │
+│   BACKEND    │                           │  ML SERVICE  │
+│  (Puerto     │                           │  (Puerto     │
+│    8000)     │◀──────────────────────────│    8001)     │
+│              │      JSON Response        │              │
+└──────────────┘                           └──────┬───────┘
+                                                  │
+                                                  ▼
+                                          ┌──────────────┐
+                                          │              │
+                                          │   MODELO     │
+                                          │   (.pkl)     │
+                                          │              │
+                                          └──────────────┘
+
+COMPONENTES DEL ML SERVICE:
+
+ml-service/
+├── main.py                    # Aplicación FastAPI
+├── services/
+│   ├── data_service.py       # Acceso a datos del backend
+│   ├── feature_engineering.py # Cálculo de features
+│   └── model_service.py      # Entrenamiento y predicción
+├── models/                    # Modelos entrenados guardados
+│   └── risk_prediction_model.pkl
+└── requirements.txt
+
+ENDpoints Disponibles:
+- POST /train → Entrena el modelo
+- POST /predict → Predice riesgo para un estudiante
+- GET /predict/batch?course_id=X → Predicciones para todo un curso
+- GET /health → Health check
+
+4.2 Feature Engineering
+-------------------------------------------------------------------------------
+
+El modelo utiliza 12 características (features) que se dividen en dos grupos:
+
+GRUPO 1: FEATURES DEL CUESTIONARIO (8 características)
+───────────────────────────────────────────────────────
+Se obtienen del perfil del estudiante cuando completa el cuestionario inicial.
+
+1. motivacion (1-10)
+   - Nivel de motivación del estudiante
+   - Normalizado: (valor - 1) / 9 → rango 0.0-1.0
+
+2. tiempo_disponible (1-10)
+   - Tiempo disponible para estudiar
+   - Normalizado: (valor - 1) / 9 → rango 0.0-1.0
+
+3. horas_sueno (1-10)
+   - Horas de sueño promedio
+   - Normalizado: (valor - 1) / 9 → rango 0.0-1.0
+
+4. horas_estudio (1-10)
+   - Horas de estudio semanales
+   - Normalizado: (valor - 1) / 9 → rango 0.0-1.0
+
+5. disfrute_estudio (1-10)
+   - Gusto por estudiar
+   - Normalizado: (valor - 1) / 9 → rango 0.0-1.0
+
+6. tranquilidad_lugar_estudio (1-10)
+   - Tranquilidad del lugar de estudio
+   - Normalizado: (valor - 1) / 9 → rango 0.0-1.0
+
+7. presion_academica (1-10)
+   - Presión académica percibida
+   - Normalizado: (valor - 1) / 9 → rango 0.0-1.0
+
+8. genero (categórica)
+   - Masculino, Femenino, Otro
+   - Codificada: Masculino=0, Femenino=1, Otro=2
+
+GRUPO 2: FEATURES TRANSACCIONALES (4 características)
+──────────────────────────────────────────────────────
+Se calculan automáticamente basadas en el historial académico del estudiante.
+
+9. submission_delay_rate (0.0-1.0)
+   - Tasa de retraso en entregas
+   - Cálculo: entregas_tardias / total_entregas
+   - Ejemplo: 3 entregas tardías de 10 → 0.3
+
+10. non_submission_rate (0.0-1.0)
+    - Tasa de no entrega de tareas
+    - Cálculo: 1 - (entregas_realizadas / total_tareas)
+    - Ejemplo: 7 entregas de 10 tareas → 0.3
+
+11. average_grade (0.0-1.0 normalizado)
+    - Promedio de notas normalizado
+    - Cálculo: (promedio_escala_1-7 - 1.0) / 6.0
+    - Ejemplo: Promedio 4.5 → (4.5 - 1.0) / 6.0 = 0.583
+
+12. grade_variability (0.0-1.0 normalizado)
+    - Variabilidad de notas (desviación estándar normalizada)
+    - Cálculo: min(std / 3.0, 1.0)
+    - Ejemplo: std = 1.5 → min(1.5 / 3.0, 1.0) = 0.5
+
+EJEMPLO DE CÁLCULO DE FEATURES:
+
+Estudiante: Carlos
+- Cuestionario: motivacion=7, tiempo_disponible=6, horas_sueno=8, ...
+- Historial: 5 entregas, 2 tardías, promedio=4.2
+
+Features calculadas:
+- motivacion: (7-1)/9 = 0.667
+- tiempo_disponible: (6-1)/9 = 0.556
+- horas_sueno: (8-1)/9 = 0.778
+- ...
+- submission_delay_rate: 2/5 = 0.4
+- non_submission_rate: 1 - (5/8) = 0.375
+- average_grade: (4.2-1.0)/6.0 = 0.533
+- grade_variability: min(1.2/3.0, 1.0) = 0.4
+
+Array final de features: [0.667, 0.556, 0.778, ..., 0.4, 0.375, 0.533, 0.4]
+
+4.3 Modelo de Predicción
+-------------------------------------------------------------------------------
+
+ALGORITMO: Random Forest Classifier
+────────────────────────────────────
+Random Forest es un algoritmo de ensemble que combina múltiples árboles de
+decisión para hacer predicciones más robustas y precisas.
+
+PARÁMETROS DEL MODELO:
+
+```python
+RandomForestClassifier(
+    n_estimators=100,        # 100 árboles de decisión
+    max_depth=10,            # Profundidad máxima de cada árbol
+    random_state=42,         # Para reproducibilidad
+    class_weight='balanced'  # Balancear clases si hay desbalance
+)
+```
+
+POR QUÉ RANDOM FOREST:
+- Maneja bien datos mixtos (numéricos y categóricos)
+- No requiere normalización extensiva
+- Proporciona importancia de features
+- Robusto a overfitting
+- Funciona bien con datasets pequeños/medianos
+
+VARIABLE OBJETIVO (TARGET):
+───────────────────────────
+Clasificación binaria:
+- Clase 0: Riesgo Bajo
+- Clase 1: Riesgo Alto
+
+Definición de Riesgo Alto:
+- Promedio de notas < 4.0 (escala 1-7), O
+- Tasa de no entrega > 50%
+
+Definición de Riesgo Bajo:
+- Resto de casos
+
+4.4 Proceso de Entrenamiento
+-------------------------------------------------------------------------------
+
+FLUJO DE ENTRENAMIENTO:
+
+1. OBTENER DATOS HISTÓRICOS:
+   ```python
+   # data_service.py
+   def get_historical_data():
+       # Consultar backend para obtener:
+       # - Perfiles de estudiantes
+       # - Historial de entregas y calificaciones
+       # Retorna DataFrame de pandas
+   ```
+
+2. CALCULAR FEATURES PARA CADA ESTUDIANTE-CURSO:
+   ```python
+   # feature_engineering.py
+   def calculate_features(student_data):
+       # Para cada estudiante:
+       # - Normalizar features del cuestionario
+       # - Calcular features transaccionales
+       # Retorna DataFrame con 12 features
+   ```
+
+3. CALCULAR VARIABLE OBJETIVO:
+   ```python
+   def calculate_target(features_df):
+       # Desnormalizar average_grade
+       avg_grade = features_df['average_grade'] * 6.0 + 1.0
+       
+       # Definir riesgo alto
+       risk_high = (
+           (avg_grade < 4.0) | 
+           (features_df['non_submission_rate'] > 0.5)
+       )
+       
+       return risk_high.astype(int)  # 0 o 1
+   ```
+
+4. DIVIDIR EN TRAIN/TEST:
+   ```python
+   from sklearn.model_selection import train_test_split
+   
+   X_train, X_test, y_train, y_test = train_test_split(
+       X, y, 
+       test_size=0.2,      # 80% entrenamiento, 20% prueba
+       random_state=42,
+       stratify=y          # Mantener proporción de clases
+   )
+   ```
+
+5. ENTRENAR MODELO:
+   ```python
+   model = RandomForestClassifier(...)
+   model.fit(X_train, y_train)
+   ```
+
+6. EVALUAR MODELO:
+   ```python
+   y_pred = model.predict(X_test)
+   
+   accuracy = accuracy_score(y_test, y_pred)
+   precision = precision_score(y_test, y_pred)
+   recall = recall_score(y_test, y_pred)
+   f1 = f1_score(y_test, y_pred)
+   ```
+
+7. GUARDAR MODELO:
+   ```python
+   import joblib
+   joblib.dump(model, 'models/risk_prediction_model.pkl')
+   ```
+
+MÉTRICAS ACTUALES:
+- Accuracy: ~80%
+- Precision: ~84%
+- Recall: ~80%
+- F1-Score: ~75%
+
+4.5 Proceso de Predicción
+-------------------------------------------------------------------------------
+
+FLUJO DE PREDICCIÓN EN TIEMPO REAL:
+
+1. BACKEND SOLICITA PREDICCIÓN:
+   ```python
+   # backend/app/api/endpoints/ml_predictions.py
+   async def predict_risk(student_id: int, course_id: int):
+       async with httpx.AsyncClient() as client:
+           response = await client.post(
+               "http://ml-service:8001/predict",
+               json={
+                   "student_id": student_id,
+                   "course_id": course_id
+               }
+           )
+           return response.json()
+   ```
+
+2. ML SERVICE OBTIENE DATOS:
+   ```python
+   # ml-service/services/data_service.py
+   def get_student_course_data(student_id, course_id):
+       # Conectar a BD del backend
+       # Obtener:
+       # - Perfil del estudiante (cuestionario)
+       # - Historial de entregas en el curso
+       # Retorna DataFrame
+   ```
+
+3. ML SERVICE CALCULA FEATURES:
+   ```python
+   # ml-service/services/feature_engineering.py
+   features_df = calculate_features(student_data)
+   features = features_df.iloc[-1].to_dict()  # Última fila
+   ```
+
+4. ML SERVICE CARGA MODELO:
+   ```python
+   # ml-service/services/model_service.py
+   model = joblib.load('models/risk_prediction_model.pkl')
+   ```
+
+5. ML SERVICE HACE PREDICCIÓN:
+   ```python
+   # Preparar features como array
+   X = [[features['motivacion'], features['tiempo_disponible'], ...]]
+   
+   # Predecir
+   prediction = model.predict(X)[0]  # 0 o 1
+   probabilities = model.predict_proba(X)[0]  # [prob_bajo, prob_alto]
+   
+   risk_level = "alto" if prediction == 1 else "bajo"
+   risk_score = probabilities[1]  # Probabilidad de riesgo alto
+   confidence = max(probabilities)  # Confianza del modelo
+   ```
+
+6. ML SERVICE RETORNA RESPUESTA:
+   ```json
+   {
+     "student_id": 5,
+     "course_id": 3,
+     "risk_level": "alto",
+     "risk_score": 0.75,
+     "confidence": 0.82,
+     "features": {
+       "motivacion": 0.6,
+       "submission_delay_rate": 0.4,
+       "average_grade": 0.45,
+       ...
+     }
+   }
+   ```
+
+7. BACKEND ALMACENA O MUESTRA RESULTADO:
+   - Backend puede almacenar la predicción
+   - O mostrarla directamente en dashboard de administrador
+
+EJEMPLO COMPLETO DE PREDICCIÓN:
+
+Estudiante: Ana (ID: 10)
+Curso: Matemáticas PAES (ID: 2)
+
+Features calculadas:
+- Cuestionario: [0.7, 0.5, 0.8, 0.6, 0.4, 0.7, 0.6, 1]
+- Transaccionales: [0.3, 0.2, 0.48, 0.25]
+
+Array completo: [0.7, 0.5, 0.8, 0.6, 0.4, 0.7, 0.6, 1, 0.3, 0.2, 0.48, 0.25]
+
+Predicción del modelo:
+- Probabilidades: [0.25, 0.75]  # [bajo, alto]
+- Predicción: 1 (Riesgo Alto)
+- Confidence: 0.75
+
+Resultado:
+- risk_level: "alto"
+- risk_score: 0.75 (75% de probabilidad)
+- confidence: 0.75
+
+Interpretación: El modelo predice que Ana tiene 75% de probabilidad de estar
+en riesgo académico en el curso de Matemáticas PAES, con una confianza del 75%.
+
+4.6 Métricas y Evaluación
+-------------------------------------------------------------------------------
+
+MÉTRICAS DE EVALUACIÓN:
+
+1. ACCURACY (Precisión Global):
+   - Fórmula: (VP + VN) / Total
+   - Mide: Porcentaje de predicciones correctas
+   - Meta: > 75%
+
+2. PRECISION (Precisión):
+   - Fórmula: VP / (VP + FP)
+   - Mide: De los predichos como riesgo alto, ¿cuántos realmente lo son?
+   - Meta: > 70%
+
+3. RECALL (Sensibilidad):
+   - Fórmula: VP / (VP + FN)
+   - Mide: De los realmente en riesgo, ¿cuántos detectamos?
+   - Meta: > 70%
+
+4. F1-SCORE:
+   - Fórmula: 2 × (Precision × Recall) / (Precision + Recall)
+   - Mide: Balance entre Precision y Recall
+   - Meta: > 70%
+
+MATRIZ DE CONFUSIÓN:
+
+                Predicción
+            Bajo    Alto
+Real  Bajo  VP      FP
+      Alto  FN      VN
+
+Donde:
+- VP (Verdaderos Positivos): Predijo riesgo alto y realmente está en riesgo
+- VN (Verdaderos Negativos): Predijo riesgo bajo y realmente no está en riesgo
+- FP (Falsos Positivos): Predijo riesgo alto pero NO está en riesgo (falsa alarma)
+- FN (Falsos Negativos): Predijo riesgo bajo pero SÍ está en riesgo (no detectó)
+
+IMPORTANCIA DE FEATURES:
+
+El modelo puede mostrar qué features son más importantes para la predicción:
+
+```python
+feature_importances = model.feature_importances_
+
+# Ejemplo de resultados:
+{
+    "average_grade": 0.25,           # Más importante
+    "non_submission_rate": 0.20,
+    "submission_delay_rate": 0.15,
+    "motivacion": 0.10,
+    "horas_estudio": 0.08,
+    ...
+}
+```
+
+Esto ayuda a entender qué factores son más predictivos del riesgo académico.
+
+MEJORA CONTINUA:
+
+El modelo se puede reentrenar periódicamente:
+- Semanalmente con nuevos datos
+- Cuando hay suficientes nuevos ejemplos (ej: +100 estudiantes)
+- Cuando cambian las condiciones académicas
+
+================================================================================
+                        CONCLUSIÓN
+================================================================================
+
+Este documento ha explicado en detalle cómo funcionan los cuatro componentes
+principales del sistema PAI:
+
+1. FRONTEND: Interfaz React que comunica con backend mediante APIs REST,
+   gestiona estado con Zustand, y proporciona dashboards personalizados por rol.
+
+2. BACKEND: API REST con FastAPI que maneja lógica de negocio, autenticación
+   JWT, y acceso a base de datos mediante SQLAlchemy ORM.
+
+3. SISTEMA DE RECOMENDACIÓN: Motor basado en reglas que genera recomendaciones
+   automáticas cuando un estudiante obtiene nota baja, conectando conceptos
+   fallidos con recursos educativos relevantes.
+
+4. MODELO DE MACHINE LEARNING: Microservicio independiente que predice riesgo
+   académico utilizando Random Forest con 12 features calculadas del perfil
+   y historial del estudiante.
+
+Todos los componentes trabajan juntos de manera integrada para proporcionar
+una plataforma educativa inteligente que mejora proactivamente el aprendizaje
+de los estudiantes.
+
+================================================================================
+                        FIN DEL DOCUMENTO
+================================================================================
+
+VERSIÓN: 1.0.0
+FECHA: Diciembre 2024
+
+Para más información técnica, consultar:
+- DOCUMENTACION_COMPLETA_PROYECTO.txt
+- GUIA_FUNCIONAMIENTO_SISTEMA.txt
+- RESUMEN_IMPLEMENTACION_FASE1.md
+
+================================================================================
+

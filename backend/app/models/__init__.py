@@ -8,4 +8,11 @@ from .submission import Submission
 from .announcement import Announcement
 from .comment import Comment
 from .student_profile import StudentProfile
-# Agrega aquí cualquier otro modelo nuevo que crees.
+
+# Modelos para el Sistema de Recomendación de Contenido Remedial
+from .concepto import Concepto
+from .recurso import Recurso
+from .tarea_concepto import TareaConcepto
+from .recurso_concepto import RecursoConcepto
+from .recomendacion_estudiante import RecomendacionEstudiante
+from .interaccion_recurso import InteraccionRecurso

@@ -1,0 +1,26 @@
+# ============================================
+# VARIABLES DE ENTORNO - BACKEND
+# ============================================
+# Copia este contenido a un archivo .env en la carpeta backend/
+# IMPORTANTE: No subas .env a GitHub (ya está en .gitignore)
+
+# Base de Datos PostgreSQL
+# Formato: postgresql://usuario:password@host:puerto/nombre_db
+DATABASE_URL=postgresql://postgres:123@localhost:5433/pai_db
+
+# Clave Secreta para JWT
+# Genera una nueva con: python -c "import secrets; print(secrets.token_hex(32))"
+SECRET_KEY=09d25e094faa6ca2556c818166b7a9563b93f7099f6f0f4caa6cf63b88e8d3e7
+
+# CORS - URLs permitidas (separar con comas)
+BACKEND_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,https://tu-frontend.vercel.app
+
+# URL del Servicio ML
+ML_SERVICE_URL=http://localhost:8001
+
+# Directorio para archivos subidos
+UPLOAD_DIR=uploads/submissions
+
+# Puerto (para producción, se usa $PORT de la plataforma)
+PORT=8000
+

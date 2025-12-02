@@ -7,4 +7,7 @@ from . import submissions
 from . import announcements
 from . import ml_predictions
 from . import student_profiles
-
+from . import conceptos
+from . import recursos
+from . import recomendaciones
+from . import tareas_conceptos
